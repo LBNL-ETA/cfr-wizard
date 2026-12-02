@@ -1,0 +1,3487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CFR Wizard</title>
+    <link rel="icon" type="image/png" href="https://www.lbl.gov/wp-content/themes/lbl-child-theme-www/favicon.png">
+    <link rel="shortcut icon" href="https://www.lbl.gov/wp-content/themes/lbl-child-theme-www/favicon.png">
+<style>
+    :root { 
+        --primary: #00313C;   /* Dark Blue */
+        --secondary: #007681; /* Teal */
+        --accent: #63666A;    /* Dark Gray */
+        --bg: #f5f7f7;        /* neutral light background */
+        --line: #B1B3B3;      /* Light Gray for borders */
+      }
+
+    body { 
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+        background: var(--bg); 
+        color: var(--primary); 
+        padding: 20px; 
+        line-height: 1.6; 
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-bottom: 3px solid var(--secondary);
+      padding-bottom: 10px;
+      margin-bottom: 8px;
+    }
+
+    .brand-header h2 {
+      border-bottom: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    #brandLogo {
+      height: 44px;
+      width: auto;
+      object-fit: contain;
+      flex-shrink: 0;
+      margin-left: 20px;
+    }
+
+    @media (max-width: 700px) {
+      .brand-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      #brandLogo {
+        height: 36px;
+        margin-left: 0;
+      }
+    }
+
+    .box { 
+        max-width: 1400px; 
+        margin: 20px auto; 
+        background: white; 
+        padding: 40px; 
+        border-radius: 10px; 
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08); 
+    }
+
+    h2 { border-bottom: 3px solid var(--secondary); padding-bottom: 10px; margin-top: 0; color: var(--primary); }
+    h3 { color: var(--accent); border-left: 4px solid var(--accent); padding-left: 10px; margin-top: 30px; }
+    
+    .instruction-text {
+        font-size: 0.85rem;
+        color: #666;
+        margin-bottom: 15px;
+        font-style: italic;
+    }
+
+    .nav { margin-bottom: 30px; display: flex; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: thin; }
+    .tab-btn { padding: 12px 20px; cursor: pointer; border: none; background: none; font-weight: bold; color: #777; transition: 0.2s; white-space: nowrap; }
+    .tab-btn.active { color: var(--secondary); border-bottom: 3px solid var(--secondary); }
+    
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .intro-box { background: #f9f9f9; border-left: 5px solid var(--accent); padding: 20px; margin-bottom: 20px; font-size: 0.95rem; text-align: justify; }
+    .system-section { margin-bottom: 30px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .system-header { background: var(--primary); color: white; padding: 10px 15px; font-weight: bold; font-size: 0.9rem; text-transform: uppercase; }
+    
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; padding: 20px; }
+    .full-width { grid-column: 1 / -1; }
+    .field { display: flex; flex-direction: column; }
+    label { font-weight: bold; margin-bottom: 6px; font-size: 0.85rem; color: var(--accent); text-transform: uppercase; }
+    
+    input, select, textarea { padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 0.9rem; font-family: inherit; width: 100%; box-sizing: border-box; }
+    textarea { resize: vertical; min-height: 80px; }
+
+    .field-error {
+      color: #c0392b;
+      font-size: 0.8rem;
+      margin-top: 4px;
+      min-height: 1em;
+    }
+    .input-error {
+      border-color: #c0392b !important;
+      background: #fff6f6 !important;
+    }
+    .input-warn {
+      border-color: #e67e22 !important;
+      background: #fff8ef !important;
+    }
+    .checkbox-group {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 10px;
+        padding: 15px;
+        background: #f9f9f9;
+        border-radius: 5px;
+        border: 1px solid #ddd;
+    }
+    .checkbox-item { display: flex; align-items: center; font-size: 0.85rem; cursor: pointer; }
+    .checkbox-item input { width: auto; margin-right: 8px; }
+
+    input:disabled, textarea:disabled {
+        background-color: #f1f1f1 !important;
+        border-color: #eee !important;
+        cursor: not-allowed;
+        color: #999;
+    }
+
+    .table-container { overflow-x: auto; margin: 20px; border: 1px solid var(--line); border-radius: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 1000px; background: white; }
+    th { background: #eef2f2; border: 1px solid var(--line); padding: 12px; text-align: left; }
+    td { border: 1px solid var(--line); padding: 8px; vertical-align: top; }
+    
+    .table-input { border: 1px solid #eee; padding: 8px; border-radius: 3px; background: #fff; }
+
+    #occTable .table-input::placeholder {
+    font-size: 0.72rem;
+    color: #888;
+    }
+
+    #vendorTable input { border: none; background: transparent; padding: 5px; }
+    #vendorTable input:focus { outline: 1px solid #007bff; background: #fff; }
+
+    /* Space Requirements table: make Lighting Tech and Ctrl dropdowns readable */
+    #occTable td:nth-child(13) .table-input,
+    #occTable th:nth-child(13) {
+      min-width: 75px;
+    }
+
+    #occTable td:nth-child(15) .table-input,
+    #occTable th:nth-child(15) {
+      min-width: 95px;
+    }
+
+    .add-row-btn { margin: 0 0 20px 20px; background: var(--accent); color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+    .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee; display: flex; justify-content: space-between; }
+    .btn { padding: 12px 25px; cursor: pointer; border-radius: 5px; font-weight: bold; border: none; }
+    .btn-back { background: #e0e0e0; color: #333; }
+    .btn-next, .btn-primary { background: var(--secondary); color: white; }
+
+    .btn:disabled {
+      background: #e0e0e0 !important;
+      color: #888 !important;
+      cursor: not-allowed;
+      opacity: 1;
+    }
+
+    .other-input {
+      margin-top: 8px;
+    }
+    .other-input.hidden {
+      display: none;
+    }
+
+    .report-field { margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+    .report-label { font-weight: bold; font-size: 0.8rem; color: var(--accent); text-transform: uppercase; }
+    .report-val { font-size: 1rem; color: #111; }
+    .empty-val { color: #aaa; font-style: italic; }
+    #reportContainer { display: none; }
+    .report-only { display: none; }
+
+    @media print {
+        @page {
+            size: landscape;
+            margin: 0.4in; 
+        }
+
+        body { background: white; padding: 0; }
+        .box { box-shadow: none; padding: 0; margin: 0; max-width: 100%; }
+
+        .nav, .footer, .add-row-btn, button, .instruction-text, .remove-btn { 
+            display: none !important; 
+        }
+
+        .system-header, .report-system-header {
+            background: #eee !important;
+            color: black !important;
+            border-bottom: 2px solid #333 !important;
+            padding: 5px !important;
+            page-break-after: avoid;
+        }
+
+        .table-container { 
+            overflow: visible !important; 
+            margin: 10px 0 !important; 
+            border: none !important;
+        }
+
+        table { 
+            min-width: 0 !important;
+            width: 100% !important; 
+            table-layout: auto !important; 
+            font-size: 0.7rem !important;
+        }
+
+        th, td { 
+            padding: 3px 2px !important; 
+            word-wrap: break-word !important; 
+            border: 1px solid #ccc !important;
+        }
+
+        th:last-child, 
+        td:last-child { 
+            display: none !important; 
+        }
+
+        #occTable th:last-child, 
+        #occTable td:last-child { 
+            display: table-cell !important; 
+        }
+
+        .table-container button, 
+        .remove-btn { 
+            display: none !important; 
+        }
+
+        .report-val { word-wrap: break-word; }
+        .system-section, tr { page-break-inside: avoid; }
+    }
+</style>
+</head>
+<body>
+
+<div class="box" id="mainContainer">
+    <div class="brand-header">
+      <h2>Current Facility Requirements (CFR) Wizard</h2>
+      <img id="brandLogo" src="https://www.lbl.gov/wp-content/uploads/2022/09/berkeley-logo.svg" alt="Berkeley Lab logo">
+    </div>
+
+    <div class="nav">
+      <button class="tab-btn active" id="b0" onclick="showPage(0)">1. Intro</button>
+      <button class="tab-btn" id="b1" onclick="showPage(1)">2. EBCx Team</button>
+      <button class="tab-btn" id="b2" onclick="showPage(2)">3. Facility Summary</button>
+      <button class="tab-btn" id="b3" onclick="showPage(3)">4. Goals & Success Criteria</button>
+      <button class="tab-btn" id="b4" onclick="showPage(4)">5. Installed Systems</button>
+      <button class="tab-btn" id="b5" onclick="showPage(5)">6. User/Space Requirements</button>
+      <button class="tab-btn" id="b6" onclick="showPage(6)">7. Operations & Maintenance</button>
+      <button class="tab-btn" id="b7" onclick="showPage(7)">8. Print & Save</button>
+      <button class="tab-btn" id="b8" onclick="showPage(8)">9. Reference Glossary</button>
+    </div>
+
+    <div id="p0" class="page active">
+
+      <div class="system-section">
+        <div class="system-header">Background</div>
+        <div class="intro-box">
+          <p>The <strong>Existing Building Commissioning (EBCx)</strong> process is a collaborative effort beginning with collection of information from the facility staff, maintenance & operations team, and occupants. The <strong>Current Facility Requirements (CFR)</strong> is a document that details the functional requirements of an existing facility and the expectations for how it should be used and operated. It should include goals, measurable performance criteria, cost considerations, benchmarks, success criteria, and supporting information to meet those requirements. If an Owner's Project Requirements (OPR) document exists from original construction, it should serve as the basis of the CFR, but due to operational or physical changes should be fully reviewed.</p>
+          <p>The CFR provides the following:</p>
+          <ul style="padding-left: 20px;">
+            <li>A snapshot at the beginning of the EBCx that defines the building attributes needed to support the mission of the current building occupants and the owner’s goals and objectives for the facility.</li>  
+            <li>The basis for evaluation of existing buildings and systems against the current needs to support the occupants’ missions and the Owners’ vision for the facility.</li> 
+            <li>A valuable reference for the EBCx team during the Assessment, Investigation, Implementation, and Hand-Off Phases of EBCx.</li>
+          </ul>
+          <p>The EBCx process evaluates the existing facility against the criteria, goals, and objectives established in the CFR. The owner then selects repairs, replacements, and adjustments to the systems to be implemented within the facilities’ operations and maintenance (O&M) budget to bring the facility and its systems in compliance with the CFR.</p>
+        </div>
+      </div>
+
+      <div class="system-section">
+        <div class="system-header">Instructions</div>
+        <div class="intro-box">
+          <h4 style="margin-top:0; color:#2c3e50;">How to use this wizard (recommended workflow)</h4>
+          <ol style="padding-left:20px; margin-top:8px;">
+            <li><strong>Start with project context:</strong> Complete EBCx Team and Facility Summary first.</li>
+            <li><strong>Complete the Goals & Success Criteria tab </strong> to document goals and policies that define successful building operation and the criteria used to evaluate success by.</li>
+            <li><strong>Document current systems:</strong> Document existing system and equipment conditions in the <strong>Installed Systems</strong> tab.</li>
+            <li><strong>Define target space conditions:</strong> In <strong>Space Requirements</strong> tab, document target conditions in each space (HVAC setpoints, lighting, controls, etc).</li>
+            <li><strong>Capture execution constraints:</strong> Complete Operations & Maintenance Requirements.</li>
+            <li><strong>Finalize CFR:</strong> Fill fields in Print & Save tab and generate and print the report, or save project file for later use.</li>
+          </ol>
+
+          <h4 style="color:#2c3e50;">Field, table, and validation behavior</h4>
+          <ul style="padding-left:20px; margin-top:8px;">
+            <li>Most sections of this tool include free text, dropdowns, and dynamic tables for information entry.</li>
+            <li>Use <strong>+ Add Row</strong> buttons to insert additional entries in tables.</li>
+            <li>Fields highlighted in <span style="color:#c0392b; font-weight:bold;">red</span> indicate invalid or contradictory entries.</li>
+            <li>Fields highlighted in <span style="color:#a35d00; font-weight:bold;">amber</span> indicate unusual-but-allowed entries.</li>
+            <li>Some fields include inline validation summaries explaining when issues are detected.</li>
+          </ul>
+
+          <h4 style="color:#2c3e50;">Save / Import function</h4>
+          <ul style="padding-left:20px; margin-top:8px;">
+            <li>The CFR file operates locally and is not hosted in the cloud. Information entered into fields auto-saves on the device/browser during use and should be retained in the form even if the browser is refreshed or closed.</li>
+            <li>Use the <strong>Save Project</strong> button on the Print and Save tab to export a project file with all entered information (the format is a JSON file). The project file is "portable" meaning it can be shared among users collaborating on filling out the CFR; for example as an email attachment.</li>
+            <li>Use the <strong>Import Project</strong> button here in the Intro tab to load a previously saved project file. Importing a project overwrites the current in-browser form entries.</li>
+            <li>Use the <strong>Export CSV</strong> button on the Print and Save tab to export CFR entries in a flat, editable CSV format (tab/section/field/value rows). This is useful for spreadsheet review, sharing, and editing CFR field data outside the HTML wizard.<strong> Important:</strong> The CSV export is not a CFR Wizard project file and cannot be imported back into this tool. Use the <strong>Save Project</strong>/<strong>Import Project</strong> features for continued project editing in the wizard, via the JSON project file format.</li>
+            <li><strong>Privacy note:</strong> Data entered in this tool is only stored locally to support autosave and project export/import. The tool does not transmit or share user-entered data in any way. Users may choose to share project files within their organization and building commissioning team, for example to collaborate on creating a complete CFR, but no data entered here is collected or shared externally by this tool.</li>
+          </ul>
+
+          <h4 style="color:#2c3e50;">Generate report / Print to PDF</h4>
+          <ul style="padding-left:20px; margin-top:8px;">
+            <li>On <strong>Print & Save</strong>, enter a CFR Document Version name and the responsible "Prepared By" party.</li>
+            <li>Click <strong>Generate CFR Report</strong> to open the report view in the browser.</li>
+            <li>In report view, click <strong>Print to PDF</strong> to print or save as a PDF using your browser print dialog.</li>
+            <li>Use <strong>Back to Editor</strong> to return and continue editing.</li>
+          </ul>
+
+          <h4 style="color:#2c3e50;">Practical tips</h4>
+          <ul style="padding-left:20px; margin-top:8px; margin-bottom:0;">
+            <li>Use consistent naming for spaces/systems to keep tables and report readable.</li>
+            <li>If exact values are unknown, provide best-known estimates and note assumptions. Leave fields blank for which information is unknown or cannot be attained.</li>
+            <li>Use Notes fields for useful context.</li>
+            <li>Save a new updated project file after any major updates to keep a current backup.</li>
+            <li>There are many technical terms and abbreviations used throughout the tool. Navigate to the Glossary in Tab 9 for definitions.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:15px;">
+        <button type="button" class="btn btn-primary" onclick="document.getElementById('importJsonFile').click()">Import Project</button>
+        <div style="margin-top:8px; font-size:0.85rem; color:#666;">
+          Import requires the <strong>.json</strong> file type created specifically by this CFR tool (“Save Project” button on Print and Save tab). Other file types or JSON files from other tools will not be compatible.
+        </div>
+      </div>
+    </div>
+
+    <div id="p1" class="page">
+      <h3>EBCx Team</h3>
+      <div class="intro-box">This section identifies project stakeholders and roles.</div>
+      <div class="system-section">
+        <div class="system-header">Project Team Roles</div>
+        <div class="table-container">
+          <table id="teamTable">
+            <thead>
+              <tr><th>Role</th><th>Name</th><th>Company</th><th>Contact Info</th><th style="width:50px">Del Row</th></tr>
+            </thead>
+            <tbody id="teamBody">
+              <tr>
+                <td><select class="table-input" name="teamRole[]"><option value="">--</option><option>Owner Representative</option><option>Commissioning Provider (CxP)</option><option>Facility Manager</option><option>O&M Lead</option><option>Mechanical Contractor</option><option>Controls Contractor</option><option>Other</option></select></td>
+                <td><input type="text" class="table-input" name="teamName[]"></td>
+                <td><input type="text" class="table-input" name="teamCompany[]"></td>
+                <td><input type="text" class="table-input" name="teamContact[]"></td>
+                <td><button onclick="removeRow(this)" style="color:red; border:none; background:none; cursor:pointer;">×</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <button class="add-row-btn" onclick="addRow('teamBody')">+ Add Team Member</button>
+      </div>
+    </div>
+
+
+<div id="p2" class="page">
+      <h3>Facility Summary</h3>
+
+      <div class="system-section full-width">
+        <div class="system-header">Facility Summary</div>
+        <div class="form-grid">
+          <div class="field full-width">
+            <label>Project Name</label>
+            <input type="text" id="projectName" name="projectName" placeholder="e.g. Fort Adams Bldg 12 RCx 2026">
+            <small id="projectNameErr" class="field-error"></small>
+          </div>
+
+          <div class="field full-width">
+            <label>Facility Name</label>
+            <input type="text" name="facname" id="facname">
+            <small id="facnameErr" class="field-error"></small>
+          </div>
+
+          <div class="field">
+            <label>Facility ID</label>
+            <input type="text" placeholder="(if relevant, may be number or text)" name="facnum">
+          </div>
+
+          <div class="field">
+            <label>Address</label>
+            <input type="text" name="address">
+          </div>
+
+          <div class="field">
+            <label>Year Constructed</label>
+            <input type="number" name="yearconst" id="yearconst" min="1800" max="2100" step="1" placeholder="e.g., 1998">
+            <small id="yearconstErr" class="field-error"></small>
+          </div>
+
+          <div class="field">
+            <label>Last Renovation Year</label>
+            <input type="number" name="lastrenov" id="lastrenov" min="1800" max="2100" step="1" placeholder="e.g., 2017">
+            <small id="lastrenovErr" class="field-error"></small>
+          </div>
+
+          <div class="field">
+            <label>Cx / Last RCx Completion Year</label>
+            <input type="number" name="Cxdate" id="cxdate" min="1800" max="2100" step="1" placeholder="e.g., 2021">
+            <small id="cxdateErr" class="field-error"></small>
+          </div>
+
+          <div class="field">
+            <label>Total Number of Floors (Conditioned)</label>
+            <input type="number" name="numfloors" id="numfloors" min="1">
+            <small id="numfloorsErr" class="field-error"></small>
+          </div>
+
+          <div class="field">
+            <label>Total SF (Conditioned)</label>
+            <input type="number" name="sfcondit" id="sfcondit" min="0">
+            <small id="sfconditErr" class="field-error"></small>
+          </div>
+
+          <div class="field">
+            <label>Total SF (Unconditioned)</label>
+            <input type="number" name="sfuncondit" id="sfuncondit" min="0">
+            <small id="sfunconditErr" class="field-error"></small>
+          </div>
+
+          <div class="field">
+            <label>Total Num of Occupants</label>
+            <input type="number" name="totaloccs" id="totaloccs" min="0">
+            <small class="instruction-text">Enter the best available estimate for typical occupancy if an exact count is not known.</small>
+            <small id="totaloccsErr" class="field-error"></small>
+          </div>
+
+          <div class="field full-width">
+            <label>Typical Building-Wide Occupied Hours (Weekday)</label>
+            <div class="form-grid" style="padding:0; gap:20px; grid-template-columns: 1fr 1fr;">
+              <div class="field">
+                <label style="font-size:0.75rem; margin-bottom:4px;">Start</label>
+                <input type="time" name="occstarttime" id="occstarttime">
+                <small id="occstarttimeErr" class="field-error"></small>
+              </div>
+              <div class="field">
+                <label style="font-size:0.75rem; margin-bottom:4px;">End</label>
+                <input type="time" name="occendtime" id="occendtime">
+                <small id="occendtimeErr" class="field-error"></small>
+              </div>
+            </div>
+            <small class="instruction-text" style="margin-top:6px;">
+              These refer to the high-level building-wide schedule (typical weekday). Space-specific schedules and exceptions are documented in the Space Requirements tab.
+            </small>
+          </div>
+        </div>
+      </div>
+      <div class="system-section full-width">
+        <div class="system-header">Building Usage</div>
+        <div class="form-grid" style="padding-bottom:0;">
+          <div class="field full-width">
+            <label>Primary Building Use Type</label>
+            <select name="primaryBldgCategory" id="primaryBldgCategory" data-other-target="primaryBldgCategoryOther">
+              <option value="">--Select--</option>
+              <option>Office</option>
+              <option>Warehouse</option>
+              <option>Laboratory</option>
+              <option>Education</option>
+              <option>Healthcare</option>
+              <option>Multifamily Residential</option>
+              <option>Retail</option>
+              <option>Hospitality</option>
+              <option>Data Center</option>
+              <option>Industrial/Manufacturing</option>
+              <option>Mixed Use</option>
+              <option>Other</option>
+            </select>
+            <input
+              type="text"
+              id="primaryBldgCategoryOther"
+              name="primaryBldgCategoryOther"
+              class="table-input other-input hidden"
+              placeholder="Please specify"
+              disabled
+            >
+          </div>
+        </div>
+
+        <div class="system-header" style="margin-top:8px;">Building Type Floor Area Allocation</div>
+        <div class="table-container">
+          <table id="useMixTable">
+            <thead>
+              <tr>
+                <th>Use Type</th>
+                <th>% Floor Area</th>
+                <th>Notes</th>
+                <th>Del</th>
+              </tr>
+            </thead>
+            <tbody id="useMixBody">
+              <tr>
+              <td>
+                <select class="table-input" name="useMixType[]">
+                  <option value="">--Select--</option>
+                  <option>Office</option>
+                  <option>Warehouse</option>
+                  <option>Laboratory</option>
+                  <option>Education</option>
+                  <option>Healthcare</option>
+                  <option>Multifamily Residential</option>
+                  <option>Retail</option>
+                  <option>Hospitality</option>
+                  <option>Data Center</option>
+                  <option>Industrial/Manufacturing</option>
+                  <option>Other</option>
+                </select>
+              </td>
+              <td><input type="number" class="table-input" name="useMixPercent[]" min="0" max="100" step="0.1" placeholder="e.g. 20"></td>
+              <td><input type="text" class="table-input" name="useMixNotes[]" placeholder="Optional notes"></td>
+              <td><button onclick="removeRow(this)" style="color:red; border:none; background:none; cursor:pointer;">×</button></td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+        <button class="add-row-btn" onclick="addRow('useMixBody')">+ Add Building Type Allocation</button>
+        <div id="useMixTotalMsg" style="padding: 6px 20px 15px; font-size:0.85rem; color:#666;">
+          Total allocation: 0.0%
+        </div>
+        <div id="useMixPrimaryWarn" style="padding: 0 20px 10px; font-size:0.85rem; color:#a35d00;"></div>
+        <div style="padding:0 20px 15px; font-size:0.85rem; color:#666;">
+          Allocations should total to 100%.
+        </div>
+      </div>
+      <div class="system-section full-width">
+        <div class="system-header">Utility Information</div>
+        <div class="form-grid">
+          <div class="field full-width">
+            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:12px;">
+              <div>
+                <label>Electric Utility Provider</label>
+                <input type="text" name="utilityElectricProvider">
+              </div>
+              <div>
+                <label>Electricity Blended Rate ($/kWh)</label>
+                <input type="number" step="0.0001" min="0" name="rateElecBlended" placeholder="Use blended/average rate">
+              </div>
+              <div>
+                <label>Electric Demand Charge ($/kW) (if known)</label>
+                <input type="number" step="0.0001" min="0" name="rateElecDemandKw">
+              </div>
+            </div>
+          </div>
+
+          <div class="field full-width">
+            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:12px;">
+              <div>
+                <label>Natural Gas Utility Provider</label>
+                <input type="text" name="utilityGasProvider">
+              </div>
+              <div>
+                <label>Natural Gas Blended Rate</label>
+                <input type="number" step="0.0001" min="0" name="rateGasBlended" placeholder="Use blended/average rate">
+              </div>
+              <div>
+                <label>Natural Gas Billing Unit</label>
+                <select name="rateGasUnit" data-other-target="rateGasUnitOther">
+                  <option value="$/therm">$/therm</option>
+                  <option value="$/ccf">$/ccf</option>
+                  <option value="$/mcf">$/mcf</option>
+                  <option value="$/MMBtu">$/MMBtu</option>
+                  <option value="other">Other</option>
+                </select>
+                <input
+                  type="text"
+                  id="rateGasUnitOther"
+                  name="rateGasUnitOther"
+                  class="table-input other-input hidden"
+                  placeholder="Please specify gas billing unit"
+                  disabled
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="field full-width">
+            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:12px;">
+              <div>
+                <label>Water/Sewer Utility Provider</label>
+                <input type="text" name="utilityWaterProvider">
+              </div>
+              <div>
+                <label>Water/Sewer Blended Rate</label>
+                <input type="number" step="0.0001" min="0" name="rateWaterBlended" placeholder="Use blended/average rate">
+              </div>
+              <div>
+                <label>Water/Sewer Billing Unit</label>
+                <select name="rateWaterUnit" data-other-target="rateWaterUnitOther">
+                  <option value="$/kgal">$/kgal</option>
+                  <option value="$/gal">$/gal</option>
+                  <option value="$/ccf">$/ccf</option>
+                  <option value="$/m3">$/m³</option>
+                  <option value="other">Other</option>
+                </select>
+                <input
+                  type="text"
+                  id="rateWaterUnitOther"
+                  name="rateWaterUnitOther"
+                  class="table-input other-input hidden"
+                  placeholder="Please specify water billing unit"
+                  disabled
+                >
+              </div>
+            </div>
+          </div>
+          <div class="field full-width">
+            <small class="instruction-text">
+              <strong>Note on blended rates:</strong> “Blended rate” means the average unit cost over the billing period (total utility charges divided by total usage), rather than a single time-of-use or tier price.  
+              If demand, fixed, or other non-usage charges are tracked separately, enter the best available average usage rate here.
+            </small>
+          </div>
+
+          <div class="field full-width">
+            <label>Other Utility Type / Provider / Rate Notes</label>
+            <textarea name="rateNotes" placeholder="If applicable, note other utilities not listed above (e.g., district steam, district hot water, chilled water, propane), including provider name, blended rate, and units."></textarea>
+          </div>
+
+          <div class="field">
+            <label>Existing Site EUI (kBtu/sf-yr) (if known)</label>
+            <input type="number" step="0.1" min="0" name="siteEUI">
+          </div>
+
+          <div class="field">
+            <label>Annual Electricity Use (kWh/yr) (if known)</label>
+            <input type="number" step="1" min="0" name="annualKwh">
+          </div>
+
+          <div class="field">
+            <label>Annual Natural Gas Use (if known)</label>
+            <div style="display:grid; grid-template-columns: 1fr 130px; gap:8px;">
+              <input type="number" step="1" min="0" name="annualGasUse" placeholder="Quantity (e.g., 12500)">
+              <select name="annualGasUseUnit" data-other-target="annualGasUseUnitOther">
+                <option value="" selected disabled>Unit</option>
+                <option value="therms/yr">therms/yr</option>
+                <option value="ccf/yr">ccf/yr</option>
+                <option value="mcf/yr">mcf/yr</option>
+                <option value="MMBtu/yr">MMBtu/yr</option>
+                <option value="other">Other</option>
+              </select>
+              <input
+                  type="text"
+                  id="annualGasUseUnitOther"
+                  name="annualGasUseUnitOther"
+                  class="table-input other-input hidden"
+                  placeholder="Please specify annual gas unit"
+                  disabled
+                >
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Annual Water Use (if known)</label>
+            <div style="display:grid; grid-template-columns: 1fr 130px; gap:8px;">
+              <input type="number" step="1" min="0" name="annualWaterUse" placeholder="Quantity (e.g., 850)">
+              <select name="annualWaterUseUnit" data-other-target="annualWaterUseUnitOther">
+                <option value="" selected disabled>Unit</option>
+                <option value="kgal/yr">kgal/yr</option>
+                <option value="gal/yr">gal/yr</option>
+                <option value="ccf/yr">ccf/yr</option>
+                <option value="m3/yr">m³/yr</option>
+                <option value="other">Other</option>
+              </select>
+              <input
+                  type="text"
+                  id="annualWaterUseUnitOther"
+                  name="annualWaterUseUnitOther"
+                  class="table-input other-input hidden"
+                  placeholder="Please specify annual water unit"
+                  disabled
+                >
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Utility Data Year</label>
+            <input type="number" min="1900" max="2100" step="1" name="energyDataYear" placeholder="e.g. 2024; use latest available">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="p3" class="page">
+      <h3>Goals & Success Criteria</h3>
+      <div class="intro-box">
+        <p>This section establishes measurable success metrics and documents the Owner’s current facility goals and performance priorities. Focus on practical, decision-support information for the CFR: regulatory requirements, investment criteria, benchmarking methods, documentation expectations, and measurement and verification (M&V) approach.</p>
+
+        <p>Completing this section may involve collaboration across ownership, facility management, and O&M staff, and may include stakeholder interviews, surveys, or a focused CFR workshop to align priorities.</p>
+
+        <p>Fields are open-ended to support different building types and project scopes. Complete the fields that are relevant to your facility and EBCx effort; leave non-applicable items blank. Consider the following goals and objectives (adapted from Building Commissioning Association best practices, www.bcxa.org/resources/existing-building-commissioning.html):</p>
+        <ul style="padding-left: 20px;">
+          <li>Address known issues to improve safety, reliability, and preventive maintenance.</li>
+          <li>Reduce energy use and peak demand.</li>
+          <li>Leverage utility incentive opportunities.</li>
+          <li>Comply with organizational requirements, regulations, codes, lease obligations, or rating frameworks.</li>
+          <li>Improve building health, controllability, and system performance.</li>
+          <li>Resolve recurring system failures and comfort/IAQ complaints.</li>
+        </ul>
+      </div>
+
+      <div class="system-section">
+          <div class="system-header">Success Criteria</div>
+          <div class="table-container">
+            <table id="successTable">
+              <thead>
+                <tr>
+                  <th>Metric Category</th>
+                  <th>Current Baseline</th>
+                  <th>Target Goal</th>
+                  <th>Unit</th>
+                  <th>Timeframe / Due Date</th>
+                  <th>Responsible Party</th>
+                  <th>Verification Method</th>
+                  <th style="width:50px">Del Row</th>
+                </tr>
+              </thead>
+              <tbody id="successBody">
+              <tr>
+              <td>
+                <select class="table-input" name="successMetricCategory[]">
+                  <option value="">--</option>
+                  <option>EUI (Energy Use Intensity)</option>
+                  <option>Peak Demand</option>
+                  <option>Portfolio Manager Score</option>
+                  <option>Water Consumption</option>
+                  <option>Comfort Complaints</option>
+                  <option>System Uptime</option>
+                  <option>IAQ (e.g., CO₂)</option>
+                  <option>Work Order Volume</option>
+                  <option>Other</option>
+                </select>
+              </td>
+              <td><input type="text" class="table-input" name="successCurrentBaseline[]" placeholder="e.g. 85"></td>
+              <td><input type="text" class="table-input" name="successTargetGoal[]" placeholder="e.g. 70"></td>
+              <td><input type="text" class="table-input" name="successUnit[]" placeholder="e.g. kBtu/sf-yr, %, hrs"></td>
+              <td><input type="text" class="table-input" name="successTimeframe[]" placeholder="e.g. By Q4 2027"></td>
+              <td><input type="text" class="table-input" name="successResponsibleParty[]" placeholder="e.g. Facility Manager"></td>
+              <td><input type="text" class="table-input" name="successVerificationMethod[]" placeholder="e.g. Utility bills + BAS trend logs"></td>
+              <td><button onclick="removeRow(this)" style="color:red; border:none; background:none; cursor:pointer;">×</button></td>
+            </tr> 
+              </tbody>
+            </table>
+          </div>
+            <button class="add-row-btn" onclick="addRow('successBody')">+ Add Metric Row</button>
+        </div>
+      <div class="form-grid">
+        <div class="field full-width">
+          <label>Regulatory and jurisdictional requirements</label>
+          <textarea name="regrecs" placeholder="List applicable codes, standards, mandates, ordinances, utility program rules, internal policies, or lease obligations that affect system operation and performance."></textarea>
+          <small class="instruction-text">Example: ASHRAE 90.1 compliance intent, local benchmarking ordinance, ventilation code minimums, agency energy intensity targets.</small>
+        </div>
+        <div class="field full-width"><label>Criteria for investing in building improvements/modifications (ROI, payback criteria)</label><textarea name="investcrit"></textarea></div>
+        <div class="field full-width">
+          <label>Existing Conditions Assessment Approach (if performed)</label>
+          <textarea
+            name="fcas"
+            placeholder="Describe how existing conditions were assessed to inform this CFR (e.g., walk-through observations, targeted system reviews, interviews, trend/bill analysis, spot measurements), and summarize key findings relevant to goals and priorities."
+          ></textarea>
+          <small class="instruction-text">
+            This field is optional. Use it to document the assessment basis for CFR decisions; a formal Facility Condition Assessment (FCA) is not required.
+          </small>
+        </div>
+        <div class="field full-width"><label>Corporate/Organizational sustained performance goals</label><textarea name="sustaingoals"></textarea></div>
+        <div class="field full-width"><label>Training objectives for O&M staff</label><textarea name="OMTrain"></textarea></div>
+        <div class="field full-width"><label>Documentation requirements (as-built, updated Sequences of Operations)</label><textarea name="docreqs"></textarea></div>
+        <div class="field full-width">
+          <label>Benchmarking procedures to measure achievement of goals</label>
+          <textarea name="benchmarkprocedures" placeholder="Describe how performance will be tracked over time, including data sources, normalization methods, baseline period, and review frequency."></textarea>
+          <small class="instruction-text">Example: Monthly utility benchmarking normalized by weather and occupancy; quarterly review of EUI, peak demand, and complaint trends against baseline year.</small>
+        </div>
+        <div class="field full-width">
+          <label>Measurement and verification (M&V) approaches</label>
+          <textarea name="MVapproach" placeholder="Define how savings and performance improvements will be verified, including metering/trending approach, baseline definition, adjustment factors, and reporting cadence."></textarea>
+          <small class="instruction-text">Example: IPMVP-style approach using utility bills + interval meter data + BAS trends, with weather/occupancy adjustments and monthly reporting.</small>
+        </div>
+        <div class="field full-width"><label>Requirements and procedures for approval and updating of documents and plans</label><textarea name="updatingdocs"></textarea></div>
+        <div class="field">
+          <label>Include Ongoing Commissioning (OCx) in Project Scope?</label>
+          <select name="ocxInScope">
+            <option value="">--Select--</option>
+            <option>Yes</option>
+            <option>No</option>
+            <option>Undecided</option>
+          </select>
+        </div>
+
+        <div class="field full-width">
+          <label>Ongoing commissioning plans and requirements (if applicable)</label>
+          <textarea name="ocxplans" placeholder="If OCx is in scope (or likely in scope), describe planned scope, roles, review cadence, required trend/alarm reviews, periodic functional testing, and documentation update expectations."></textarea>
+          <small class="instruction-text">If details are not yet defined, note “To be developed” and identify who/when they will be established.</small>
+        </div>
+      </div>
+    </div>
+
+    <div id="p4" class="page">
+      <h3>Installed Systems (Existing Conditions)</h3>
+      <div class="intro-box">Document currently installed building systems and control capabilities (what exists today). Use the Space Requirements tab to define target operating conditions by space.</div>
+      <div class="system-section"><div class="system-header">Envelope</div>
+        <div class="form-grid">
+          <div class="field"><label>Roof Type</label><select name="envRoofType"><option value="">--Select--</option><option>Flat (< 2:12)</option><option>Low Slope (2:12–4:12)</option><option>Medium Slope (4:12–7:12)</option><option>Steep Slope (> 7:12)</option><option>Curved</option><option>Sawtooth</option><option>Other</option></select></div>
+          <div class="field"><label>Roof Material</label><select name="envRoofMaterial"><option value="">--Select--</option><option>EPDM</option><option>TPO</option><option>PVC</option><option>Modified Bitumen</option><option>Metal</option><option>Asphalt Shingles</option><option>BUR</option><option>Tile</option><option>Green Roof Membrane</option><option>Other</option></select></div>
+          <div class="field"><label>Roof R-Value</label><input type="number" name="envRoofRValue"></div>
+          <div class="field"><label>Wall Type</label><select name="envWallType"><option value="">--Select--</option><option>CMU</option><option>Steel Stud + Gypsum</option><option>Wood Frame</option><option>Tilt-Up Concrete</option><option>Brick Veneer</option><option>EIFS / Stucco</option><option>Precast Concrete</option><option>ICF</option><option>Curtain Wall</option><option>Other</option></select></div>
+          <div class="field"><label>Wall R-Value</label><input type="number" name="envWallRValue"></div>
+          <div class="field"><label>Window Panes</label><select name="envWindowPanes"><option value="">--Select--</option><option>Single</option><option>Double</option><option>Triple</option></select></div>
+          <div class="field"><label>Window Frame Material</label><select name="envWindowFrameMaterial"><option value="">--Select--</option><option>Aluminum</option><option>Thermally Broken Aluminum</option><option>Vinyl/uPVC</option><option>Fiberglass</option><option>Wood</option><option>Composite</option><option>Steel</option><option>Other</option></select></div>
+          <div class="field"><label>SHGC Value</label><input type="number" name="envShgcValue"></div>
+          <div class="field"><label>Glazing Area (%)</label><input type="number" name="envGlazingAreaPct"></div>
+          <div class="field"><label>Window U-Value (if known)</label><input type="number" step="0.01" min="0" name="envWindowUValue"></div>
+          <div class="field"><label>Window Shading Type</label>
+            <select name="envShadingType">
+              <option value="">--Select--</option>
+              <option>None</option>
+              <option>Interior Shades/Blinds</option>
+              <option>Exterior Overhangs/Fins</option>
+              <option>Dynamic / Automated Shading</option>
+              <option>Mixed</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field full-width"><label>Infiltration / Air Leakage Notes</label><textarea name="envInfiltrationNotes" placeholder="Observed leakage areas, vestibule performance, door issues, envelope tightness concerns."></textarea></div>
+          <div class="field full-width"><label>Envelope Orientation / Solar Exposure Notes</label><textarea name="envOrientationNotes" placeholder="Note exposure-driven comfort/load issues (e.g., west facade overheating)."></textarea></div>
+        </div>
+      </div>
+
+      <div class="system-section"><div class="system-header">Ventilation</div>
+        <div class="form-grid">
+          <div class="field"><label>Ventilation System Type</label><select name="ventPlantType"><option value="">--Select--</option><option>100% OA / Exhaust</option><option>VAV with Reheat</option><option>CAV</option><option>DOAS + Fan Coil</option><option>ERV/HRV</option><option>Chilled Beam + DOAS</option><option>Natural Ventilation</option><option>Mixed Mode</option><option>Displacement Ventilation</option><option>Other</option><option>None</option></select></div>
+          <div class="field"><label>Supply Fan Type</label>
+            <select name="ventSupplyFanType">
+              <option value="">--Select--</option>
+              <option>Centrifugal</option>
+              <option>Plenum</option>
+              <option>Axial</option>
+              <option>ECM</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div class="field"><label>Return/Relief Fan Type</label>
+            <select name="ventReturnFanType">
+              <option value="">--Select--</option>
+              <option>None</option>
+              <option>Centrifugal</option>
+              <option>Plenum</option>
+              <option>Axial</option>
+              <option>ECM</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div class="field"><label>Fan Motor / VFD Coverage (%) (if known)</label><input type="number" min="0" max="100" step="1" name="ventFanVfdCoveragePct"></div>
+
+          <div class="field"><label>Filter Type / MERV (if known)</label><input type="text" name="ventFilterTypeMerv" placeholder="e.g. Pleated MERV 13"></div>
+
+          <div class="field full-width"><label>Fan / Motor / Filter Notes</label><textarea name="ventFanMotorFilterNotes" placeholder="Include fan HP ranges, VFD control basis, filter change frequency, and known issues."></textarea></div>
+          <div class="field"><label>Outside Air Design Flow (cfm) (if known)</label><input type="number" step="1" min="0" name="ventOaDesignCfm"></div>
+            <div class="field"><label>Minimum OA Control Basis</label>
+              <select name="ventMinOaControlBasis">
+                <option value="">--Select--</option>
+                <option>Fixed Damper Position</option>
+                <option>Airflow Station</option>
+                <option>CO₂-based DCV</option>
+                <option>Schedule-Based</option>
+                <option>Occupancy-Based</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field"><label>Economizer Type / Status</label>
+              <select name="ventEconomizerStatus">
+                <option value="">--Select--</option>
+                <option>None</option>
+                <option>Dry-Bulb</option>
+                <option>Enthalpy</option>
+                <option>Differential Dry-Bulb</option>
+                <option>Differential Enthalpy</option>
+                <option>Present but Disabled/Nonfunctional</option>
+                <option>Unknown</option>
+              </select>
+            </div>
+            <div class="field"><label>Supply/Relief Fan Control</label>
+              <select name="ventFanControlType">
+                <option value="">--Select--</option>
+                <option>Constant Volume</option>
+                <option>VFD Static Pressure Reset</option>
+                <option>VFD Fixed Setpoint</option>
+                <option>Two-Speed</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field full-width"><label>Ventilation Control Notes</label><textarea name="ventControlNotes" placeholder="Include DCV sensor locations, known calibration issues, economizer lockouts, etc."></textarea></div>
+            <div class="field full-width">
+              <label>Ventilation Sequences (Select all that apply)</label>
+              <div class="checkbox-group">
+                <label class="checkbox-item"><input type="checkbox" name="ventSeq" value="DCV"> DCV</label>
+                <label class="checkbox-item"><input type="checkbox" name="ventSeq" value="Economizer Cycle"> Economizer Cycle</label>
+                <label class="checkbox-item"><input type="checkbox" name="ventSeq" value="Minimum OA Reset"> Minimum OA Reset</label>
+                <label class="checkbox-item"><input type="checkbox" name="ventSeq" value="Demand-Based Exhaust Control"> Demand-Based Exhaust Control</label>
+                <label class="checkbox-item"><input type="checkbox" name="ventSeq" value="Night Purge"> Night Purge</label>
+                <label class="checkbox-item"><input type="checkbox" name="ventSeq" value="Freeze Protection"> Freeze Protection</label>
+                <div style="display:flex; align-items:center; gap:10px; padding: 5px 0;">
+                  <label class="checkbox-item" style="margin:0; white-space:nowrap;">
+                    <input type="checkbox" name="ventSeq" value="Other" id="otherVentSeqCheck" onchange="toggleOtherVentSeq()"> Other:
+                  </label>
+                  <input type="text" id="otherVentSeqText" name="otherVentSeqText" placeholder="Type custom ventilation sequence(s)..." disabled style="font-size: 0.8rem; padding: 6px; border: 1px solid #ddd; border-radius: 3px; flex-grow:1; box-sizing: border-box;">
+                </div>
+              </div>
+            </div>
+          <div class="field full-width">
+            <label>Terminal Equipment (Select all that apply)</label>
+            <div class="checkbox-group">
+              <label class="checkbox-item"><input type="checkbox" name="term" value="VAV Box"> VAV Box</label>
+              <label class="checkbox-item"><input type="checkbox" name="term" value="Fan Coil Unit"> Fan Coil Unit</label>
+              <label class="checkbox-item"><input type="checkbox" name="term" value="Induction Unit"> Induction Unit</label>
+              <label class="checkbox-item"><input type="checkbox" name="term" value="Chilled Beam"> Chilled Beam</label>
+              <label class="checkbox-item"><input type="checkbox" name="term" value="Radiant Panel"> Radiant Panel</label>
+              <label class="checkbox-item"><input type="checkbox" name="term" value="Ductless Mini"> Ductless Mini</label>
+              <label class="checkbox-item"><input type="checkbox" name="term" value="Baseboard"> Baseboard</label>
+              <label class="checkbox-item"><input type="checkbox" name="term" value="Convector"> Convector</label>
+              <div style="display:flex; align-items:center; gap:10px; grid-column: span 2;">
+                <label class="checkbox-item" style="margin:0; white-space:nowrap;">
+                  <input type="checkbox" name="term" value="Other" id="otherTermCheck" onchange="toggleOtherTerm()">Other:
+                </label>
+                <input type="text" id="otherTermText" name="otherTermText" placeholder="e.g. Unit Heater" disabled style="font-size: 0.8rem; padding: 6px; border: 1px solid #ddd; border-radius: 3px; flex-grow:1;">
+              </div>
+            </div>
+          </div>
+          <div class="field full-width"><label>Outside Air Control Notes</label><textarea name="oaControlNotes"></textarea></div>
+        </div>
+      </div>
+
+      <div class="system-section"><div class="system-header">Heating & Cooling Plants</div>
+        <div class="form-grid">
+          <div class="field"><label>Heating Plant</label><select name="plantHeatingType"><option value="">--Select--</option><option>Gas-Fired Boiler</option><option>Electric Boiler</option><option>Split Heat Pump</option><option>RTU Heat Pump</option><option>District Steam</option><option>Condensing Boiler</option><option>Biomass Boiler</option><option>Solar Therm + Aux</option><option>Geotherm</option><option>Gas Fired RTU</option><option>Other</option><option>None</option></select></div>
+          <div class="field"><label>Cooling Plant</label><select name="plantCoolingType"><option value="">--Select--</option><option>Air-Cooled Chiller</option><option>Water-Cooled Chiller</option><option>DX Packaged RTU</option><option>VRF / VRV System</option><option>District Chilled Water</option><option>Absorption Chiller</option><option>Evap Cooler</option><option>Other</option><option>None</option></select></div>
+          <div class="field"><label>Heating Equipment Count</label><input type="number" min="0" step="1" name="plantHeatingEquipmentCount"></div>
+          <div class="field"><label>Cooling Equipment Count</label><input type="number" min="0" step="1" name="plantCoolingEquipmentCount"></div>
+
+          <div class="field"><label>Heating Plant Capacity (if known)</label><input type="text" name="plantHeatingCapacity" placeholder="e.g. 2,400 MBH"></div>
+          <div class="field"><label>Cooling Plant Capacity (if known)</label><input type="text" name="plantCoolingCapacity" placeholder="e.g. 180 tons"></div>
+
+          <div class="field"><label>Heating Plant Efficiency (if known)</label><input type="text" name="plantHeatingEfficiency" placeholder="e.g. 88% Et, 95% condensing"></div>
+          <div class="field"><label>Cooling Plant Efficiency (if known)</label><input type="text" name="plantCoolingEfficiency" placeholder="e.g. 0.62 kW/ton, EER 11"></div>
+
+          <div class="field"><label>Primary Distribution Type</label>
+            <select name="plantDistributionType">
+              <option value="">--Select--</option>
+              <option>All-Air</option>
+              <option>Hydronic</option>
+              <option>Refrigerant (DX/VRF)</option>
+              <option>Air + Hydronic</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div class="field"><label>Typical Equipment Age / Vintage</label><input type="text" name="plantEquipmentAge" placeholder="e.g. Boilers 2008, Chiller 2016"></div>
+
+          <div class="field"><label>Primary Refrigerant Type(s) (if applicable)</label><input type="text" name="plantRefrigerantTypes" placeholder="e.g. R-410A, R-134a"></div>
+          <div class="field"><label>Refrigerant Leak / Charge Notes</label><input type="text" name="plantRefrigerantNotes" placeholder="e.g. recurring leak repairs, charge uncertainty, retrofit plans"></div>
+          <div class="field full-width">
+            <label>Advanced Control Sequences (Select all that apply)</label>
+            <div class="checkbox-group">
+              <label class="checkbox-item"><input type="checkbox" name="seq" value="Morning Warmup / Precool"> Morning Warmup / Precool</label>
+              <label class="checkbox-item"><input type="checkbox" name="seq" value="Night Setback"> Night Setback</label>
+              <label class="checkbox-item"><input type="checkbox" name="seq" value="Opt Start/Stop"> Opt Start/Stop</label>
+              <label class="checkbox-item"><input type="checkbox" name="seq" value="Unocc Mode"> Unocc Mode</label>
+              <label class="checkbox-item"><input type="checkbox" name="seq" value="SAT Reset"> SAT Reset</label>
+              <label class="checkbox-item"><input type="checkbox" name="seq" value="Stat Pressure Reset"> Stat Pressure Reset</label>
+              <label class="checkbox-item"><input type="checkbox" name="seq" value="HW Reset"> HW Reset</label>
+              <label class="checkbox-item"><input type="checkbox" name="seq" value="ChW Reset"> ChW Reset</label>
+              <label class="checkbox-item"><input type="checkbox" name="seq" value="MAT Reset"> MAT Reset</label>
+              <label class="checkbox-item"><input type="checkbox" name="seq" value="Thermal Store"> Thermal Store</label>
+              <label class="checkbox-item"><input type="checkbox" name="seq" value="Heat Recovery"> Heat Recovery</label>
+              <label class="checkbox-item"><input type="checkbox" name="seq" value="Demand Limiting"> Demand Limiting</label>
+              <label class="checkbox-item"><input type="checkbox" name="seq" value="Load Shedding"> Load Shedding</label>
+              <label class="checkbox-item"><input type="checkbox" name="seq" value="Predictive Control, ML"> Predictive Control, ML</label>
+              <div style="display:flex; align-items:center; gap:10px; padding: 5px 0;">
+                <label class="checkbox-item" style="margin:0; white-space:nowrap;"><input type="checkbox" name="seq" value="Other" id="otherSeqCheck" onchange="toggleOtherText()"> Other:</label>
+                <input type="text" id="otherSeqText" name="otherSeqText" placeholder="Type custom sequence(s) here..." disabled style="font-size: 0.8rem; padding: 6px; border: 1px solid #ddd; border-radius: 3px; flex-grow:1; box-sizing: border-box;">
+              </div>
+            </div>
+          </div>
+          <div class="field full-width"><label>Plant Notes</label><textarea name="plantNotes"></textarea></div>
+        </div>
+      </div>
+
+      <div class="system-section"><div class="system-header">Domestic Hot Water</div>
+        <div class="form-grid">
+          <div class="field"><label>DHW Type</label><select name="dhwType"><option value="">--Select--</option><option>Gas-Fired Storage</option><option>Tankless Gas</option><option>Electric Resistance</option><option>Heat Pump Water Heater</option><option>Solar Thermal</option><option>District</option><option>Other</option><option>None</option></select></div>
+          <div class="field"><label>Aux Equipment</label><input type="text" name="dhwAuxEquipment"></div>
+          <div class="field"><label>Delivered Temp (F)</label><input type="number" name="dhwDeliveredTempF"></div>
+          <div class="field"><label>Flow Rate (gpm)</label><input type="number" name="dhwFlowRateGpm"></div>
+          <div class="field"><label>Storage Volume (gal)</label><input type="number" name="dhwStorageVolumeGal"></div>
+          <div class="field"><label>DHW Recirculation Present</label>
+            <select name="dhwRecirculationPresent">
+              <option value="">--Select--</option>
+              <option>Yes</option>
+              <option>No</option>
+              <option>Unknown</option>
+            </select>
+          </div>
+
+          <div class="field"><label>Recirculation Control Type</label>
+            <select name="dhwRecirculationControlType">
+              <option value="">--Select--</option>
+              <option>Continuous</option>
+              <option>Timer Schedule</option>
+              <option>Temperature Controlled</option>
+              <option>Demand Controlled</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div class="field"><label>DHW Piping Insulation Condition</label>
+            <select name="dhwPipeInsulationCondition">
+              <option value="">--Select--</option>
+              <option>Good</option>
+              <option>Fair</option>
+              <option>Poor</option>
+              <option>Unknown</option>
+            </select>
+          </div>
+
+          <div class="field"><label>Typical DHW Operating Schedule</label><input type="text" name="dhwOperatingSchedule" placeholder="e.g. 24/7, weekday occupied hours, intermittent"></div>
+
+          <div class="field"><label>DHW Metering Available</label>
+            <select name="dhwMeteringAvailable">
+              <option value="">--Select--</option>
+              <option>Yes</option>
+              <option>No</option>
+              <option>Partial</option>
+            </select>
+          </div>
+          <div class="field full-width"><label>DHW System Notes</label><textarea name="dhwSystemNotes"></textarea></div>
+        </div>
+      </div>
+
+      <div class="system-section"><div class="system-header">Building Automation System (BAS)</div>
+        <div class="form-grid">
+          <div class="field"><label>BAS Type</label><select name="basType"><option value="">--Select--</option><option>BACnet</option><option>LonWorks</option><option>Modbus</option><option>KNX</option><option>Electric (no BMS)</option><option>Proprietary</option><option>Other</option></select></div>
+          <div class="field"><label>Lighting Control Integration</label><select name="basLightingIntegration"><option value="">--Select--</option><option>Yes</option><option>No</option><option>Partial</option></select></div>
+          <div class="field"><label>Estimated DDC Points</label><input type="text" name="basEstimatedDdcPoints"></div>
+          <div class="field"><label>POC Device (Make/Model)</label><input type="text" name="basPocDevice"></div>
+          <div class="field"><label>Current Sequence Documentation Available?</label>
+            <select name="basSequenceDocsAvailable">
+              <option value="">--Select--</option>
+              <option>Yes - Current</option>
+              <option>Yes - Outdated</option>
+              <option>Partial</option>
+              <option>No</option>
+            </select>
+          </div>
+          <div class="field"><label>Typical Trend Interval</label>
+            <select name="basTrendInterval">
+              <option value="">--Select--</option>
+              <option>1 min</option>
+              <option>5 min</option>
+              <option>15 min</option>
+              <option>30 min</option>
+              <option>60 min</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field"><label>Typical Trend Retention</label><input type="text" name="basTrendRetention" placeholder="e.g. 30 days, 12 months"></div>
+          <div class="field full-width"><label>Alarm Response / Escalation Process</label><textarea name="basAlarmWorkflow" placeholder="Describe who receives alarms, prioritization, response times, and escalation path."></textarea></div>
+          <div class="field full-width"><label>Trending and Alarms</label><textarea name="basTrendingAlarms" placeholder="e.g. equipment for which data trended and stored, alarms monitored on BMS"></textarea></div>
+          <div class="field full-width">
+            <label>System Notes and Required BAS Standards / Specification Compliance</label>
+            <textarea name="basSystemNotes" placeholder="Note any required BAS standards, owner specifications, cybersecurity requirements, naming conventions, point/database standards, interoperability/protocol requirements, or agency-specific guidance documents."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="system-section"><div class="system-header">Energy Management Information Systems (EMIS)</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Energy Information System (EIS) in Use</label>
+            <select name="emisEisInUse">
+              <option value="">--Select--</option>
+              <option>Yes</option>
+              <option>No</option>
+              <option>Planned / In Procurement</option>
+              <option>Unknown</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>FDD Coverage</label>
+            <select name="basFddCoverage">
+              <option value="">--Select--</option>
+              <option>None</option>
+              <option>Limited (few systems)</option>
+              <option>Moderate (major HVAC)</option>
+              <option>Broad (most systems)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>EMIS Vendor / Platform (if known)</label>
+            <input type="text" name="emisPlatform" placeholder="e.g. SkySpark, Clockworks, in-house analytics">
+          </div>
+
+          <div class="field">
+            <label>EMIS Data Integration Scope</label>
+            <select name="emisIntegrationScope">
+              <option value="">--Select--</option>
+              <option>BAS only</option>
+              <option>Utilities only</option>
+              <option>BAS + Utilities</option>
+              <option>Multi-site / Portfolio</option>
+              <option>Other</option>
+              <option>Unknown</option>
+            </select>
+          </div>
+
+          <div class="field full-width">
+            <label>EMIS / Analytics Notes</label>
+            <textarea name="emisNotes" placeholder="Summarize active analytics workflows, fault review process, triage ownership, and known data quality constraints."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="system-section"><div class="system-header">Lighting Systems</div>
+        <div class="instruction-text" style="margin:10px 20px 0 20px;">
+          This section documents installed building-level lighting systems and controls (existing conditions, typical equipment, and overall control strategies).  
+          For tenant/space-specific target lighting requirements (e.g., target foot-candles, control mode by space), use the <strong>User/Space Requirements</strong> tab.
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Predominant Interior Fixture Types</label>
+            <input type="text" name="lightingFixtureTypes" placeholder="e.g. 2x4 LED troffers, linear LED, downlights">
+          </div>
+
+          <div class="field">
+            <label>Approx. Interior Lighting Power Density (W/sf)</label>
+            <input type="number" step="0.01" min="0" name="lightingAvgLpd">
+          </div>
+
+          <div class="field">
+            <label>Advanced Lighting Controls Coverage (%)</label>
+            <input type="number" step="1" min="0" max="100" name="lightingAdvancedControlsPct" placeholder="e.g. % area with occupancy/daylight/scheduling">
+          </div>
+
+          <div class="field full-width">
+            <label>Interior Lighting Control Strategies (Select all that apply)</label>
+            <div class="checkbox-group">
+              <label class="checkbox-item"><input type="checkbox" name="lightingCtrlStrategy" value="Manual Wall Switch"> Manual Wall Switch</label>
+              <label class="checkbox-item"><input type="checkbox" name="lightingCtrlStrategy" value="Time Scheduling"> Time Scheduling</label>
+              <label class="checkbox-item"><input type="checkbox" name="lightingCtrlStrategy" value="Occupancy Sensors"> Occupancy Sensors</label>
+              <label class="checkbox-item"><input type="checkbox" name="lightingCtrlStrategy" value="Daylight Harvesting"> Daylight Harvesting</label>
+              <label class="checkbox-item"><input type="checkbox" name="lightingCtrlStrategy" value="Bi-level / Step Dimming"> Bi-level / Step Dimming</label>
+              <label class="checkbox-item"><input type="checkbox" name="lightingCtrlStrategy" value="Continuous Dimming"> Continuous Dimming</label>
+              <label class="checkbox-item"><input type="checkbox" name="lightingCtrlStrategy" value="Task Tuning"> Task Tuning</label>
+              <label class="checkbox-item"><input type="checkbox" name="lightingCtrlStrategy" value="BAS Integrated"> BAS Integrated</label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Exterior Lighting Present</label>
+            <select name="lightingExteriorPresent">
+              <option value="">--Select--</option>
+              <option>Yes</option>
+              <option>No</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Exterior Lighting Control Type</label>
+            <select name="lightingExteriorControlType">
+              <option value="">--Select--</option>
+              <option>Photocell</option>
+              <option>Astronomical Timeclock</option>
+              <option>Photocell + Timeclock</option>
+              <option>Motion-Based</option>
+              <option>BAS Scheduled</option>
+              <option>Manual</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div class="field full-width">
+            <label>Installed Lighting System Notes / Known Issues</label>
+            <textarea name="lightingSystemNotes" placeholder="e.g. frequent overrides, failed sensors, scheduling mismatches, excessive after-hours lighting"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="system-section"><div class="system-header">Plug &amp; Process Loads</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Major Plug/Process Load Categories</label>
+            <input type="text" name="pplMajorCategories" placeholder="e.g. IT/server racks, lab equipment, kitchen, compressors, process motors">
+          </div>
+
+          <div class="field">
+            <label>Estimated Share of Total Electric Use (%) (if known)</label>
+            <input type="number" step="1" min="0" max="100" name="pplElecSharePct">
+          </div>
+
+          <div class="field">
+            <label>After-Hours Plug/Process Loads Significant?</label>
+            <select name="pplAfterHoursSignificant">
+              <option value="">--Select--</option>
+              <option>Yes</option>
+              <option>No</option>
+              <option>Unknown</option>
+            </select>
+          </div>
+
+          <div class="field full-width">
+            <label>Load Control Strategies in Place (Select all that apply)</label>
+            <div class="checkbox-group">
+              <label class="checkbox-item"><input type="checkbox" name="pplCtrlStrategy" value="Advanced Power Strips"> Advanced Power Strips</label>
+              <label class="checkbox-item"><input type="checkbox" name="pplCtrlStrategy" value="Receptacle Scheduling"> Receptacle Scheduling</label>
+              <label class="checkbox-item"><input type="checkbox" name="pplCtrlStrategy" value="Equipment Shutdown SOP"> Equipment Shutdown SOP</label>
+              <label class="checkbox-item"><input type="checkbox" name="pplCtrlStrategy" value="Load Shedding"> Load Shedding</label>
+              <label class="checkbox-item"><input type="checkbox" name="pplCtrlStrategy" value="No Specific Controls"> No Specific Controls</label>
+            </div>
+          </div>
+
+          <div class="field full-width">
+            <label>Plug/Process Load Notes / Opportunities</label>
+            <textarea name="pplNotes" placeholder="Describe major load drivers, schedules, known unmanaged loads, and potential control opportunities."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="system-section"><div class="system-header">Metering &amp; Sub-metering</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Whole-Building Electric Meter Interval Data Available</label>
+            <select name="meterElecIntervalAvailable">
+              <option value="">--Select--</option>
+              <option>Yes</option>
+              <option>No</option>
+              <option>Partial</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Electric Interval Granularity</label>
+            <select name="meterElecIntervalGranularity">
+              <option value="">--Select--</option>
+              <option>15-minute</option>
+              <option>30-minute</option>
+              <option>Hourly</option>
+              <option>Daily</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Interval Data History Length</label>
+            <input type="text" name="meterElecHistoryLength" placeholder="e.g. 24 months">
+          </div>
+
+          <div class="field">
+            <label>Natural Gas Interval/Advanced Data Available</label>
+            <select name="meterGasIntervalAvailable">
+              <option value="">--Select--</option>
+              <option>Yes</option>
+              <option>No</option>
+              <option>Monthly Bills Only</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Water Interval/Advanced Data Available</label>
+            <select name="meterWaterIntervalAvailable">
+              <option value="">--Select--</option>
+              <option>Yes</option>
+              <option>No</option>
+              <option>Monthly Bills Only</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Building-level Electric Demand (kW) Data Available</label>
+            <select name="meterDemandAvailable">
+              <option value="">--Select--</option>
+              <option>Yes</option>
+              <option>No</option>
+              <option>Unknown</option>
+            </select>
+            <small class="instruction-text">
+              This refers specifically to demand (kW) data used for peak-demand analysis and demand charges.  
+              It may be available from utility interval data, on-site meters, or BAS trends.
+            </small>
+          </div>
+
+          <div class="field full-width">
+            <label>End-Use Submeters Present (Select all that apply)</label>
+            <div class="checkbox-group">
+              <label class="checkbox-item"><input type="checkbox" name="submeterTypes" value="Tenant Meters"> Tenant Meters</label>
+              <label class="checkbox-item"><input type="checkbox" name="submeterTypes" value="Lighting"> Lighting</label>
+              <label class="checkbox-item"><input type="checkbox" name="submeterTypes" value="HVAC"> HVAC</label>
+              <label class="checkbox-item"><input type="checkbox" name="submeterTypes" value="Plug Loads"> Plug Loads</label>
+              <label class="checkbox-item"><input type="checkbox" name="submeterTypes" value="Data Center / IT"> Data Center / IT</label>
+              <label class="checkbox-item"><input type="checkbox" name="submeterTypes" value="Domestic Hot Water"> Domestic Hot Water</label>
+              <label class="checkbox-item"><input type="checkbox" name="submeterTypes" value="Irrigation"> Irrigation</label>
+              <label class="checkbox-item"><input type="checkbox" name="submeterTypes" value="Process Loads"> Process Loads</label>
+              <label class="checkbox-item"><input type="checkbox" name="submeterTypes" value="None"> None</label>
+            </div>
+          </div>
+
+          <div class="field full-width">
+            <label>Installed Metering Notes / Data Quality Constraints</label>
+            <textarea name="meteringNotes" placeholder="e.g. data gaps, CT issues, timestamp problems, incomplete BAS integration, utility portal limitations"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="system-section"><div class="system-header">Onsite Gen & Storage</div>
+        <div class="form-grid">
+          <div class="field"><label>PV Status</label><select name="onsitePvStatus"><option value="">--Select--</option><option>None</option><option>Rooftop</option><option>Ground-Mount</option><option>Carport</option></select></div>
+          <div class="field"><label>Cogen Source</label><select name="onsiteCogenSource"><option value="">--Select--</option><option>None</option><option>Fuel Cell</option><option>Microturbine</option><option>Natural Gas Engine</option></select></div>
+          <div class="field"><label>Battery Storage</label><select name="onsiteBatteryStorage"><option value="">--Select--</option><option>No</option><option>Yes</option></select></div>
+          <div class="field full-width"><label>Additional Systems Notes</label><textarea name="onsiteAdditionalNotes"></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="p5" class="page">
+      <h3>User/Space Requirements (Target Conditions)</h3>
+      <div class="intro-box">This section defines the buildings’ users’ requirements for the various spaces, including common areas and tenant spaces. Filling this section out may require occupant surveys and feedback. Define required/target conditions by space (setpoints, humidity, ventilation expectations, lighting levels, and control needs).</div>
+      <div class="system-section">
+        <div class="system-header">Interior Conditions per Space</div>
+        <div class="table-container">
+          <table id="occTable">
+            <thead>
+              <tr>
+              <th rowspan="2">Space Name<br><span style="font-weight:normal; font-size:0.72rem;">(Tenant or common area name, e.g. Lobby)</span></th>
+              <th rowspan="2">Space Type<br><span style="font-weight:normal; font-size:0.72rem;">(Select primary use type)</span></th>
+              <th rowspan="2">Floor #(s)<br><span style="font-weight:normal; font-size:0.72rem;">(Comma-separated, e.g. 1,2,3)</span></th>
+              <th rowspan="2">AHU #(s)<br><span style="font-weight:normal; font-size:0.72rem;">(Comma-separated, e.g. 1,3)</span></th>
+              <th colspan="2">Occ Hours</th>
+              <th colspan="2">Target Occ Setpoints (°F)</th>
+              <th colspan="2">Target Unocc Setbacks (°F)</th>
+              <th rowspan="2">Target RH %</th>
+              <th rowspan="2">OA Target (% or Basis)</th>
+              <th colspan="4">Target Lighting</th>
+              <th rowspan="2">Del Row</th>
+            </tr>
+              <tr><th>Start</th><th>Stop</th><th>Cooling</th><th>Heating</th><th>Cooling</th><th>Heating</th><th>Tech</th><th>foot-candles</th><th>Controls</th><th>LPD</th></tr>
+            </thead>
+            <tbody id="occBody">
+
+            <tr>
+            <td><input type="text" class="table-input" name="occSpaceName[]"></td>
+            <td>
+              <select class="table-input" name="occSpaceType[]">
+                <option value="">--Select--</option>
+                <option>Office</option>
+                <option>Warehouse</option>
+                <option>Laboratory</option>
+                <option>Education</option>
+                <option>Healthcare</option>
+                <option>Multifamily Residential</option>
+                <option>Retail</option>
+                <option>Hospitality</option>
+                <option>Data Center</option>
+                <option>Industrial/Manufacturing</option>
+                <option>Mixed Use</option>
+                <option>Other</option>
+              </select>
+            </td>
+            <td><input type="text" class="table-input" name="occFloors[]"></td>
+            <td><input type="text" class="table-input" name="occAhuNums[]"></td>
+            <td><input type="time" class="table-input" name="occHoursStart[]"></td>
+            <td><input type="time" class="table-input" name="occHoursStop[]"></td>
+            <td><input type="number" class="table-input" name="occSetpointHi[]" style="width:45px"></td>
+            <td><input type="number" class="table-input" name="occSetpointLo[]" style="width:45px"></td>
+            <td><input type="number" class="table-input" name="occSetbackHi[]" style="width:45px"></td>
+            <td><input type="number" class="table-input" name="occSetbackLo[]" style="width:45px"></td>
+            <td><input type="number" class="table-input" name="occRhPct[]" style="width:45px"></td>
+            <td><input type="text" class="table-input" name="occOaPct[]" style="width:60px" placeholder="e.g. 20%, DCV, code min"></td>
+            <td>
+              <select class="table-input" name="occLightingTech[]">
+                <option value="">--</option>
+                <option>LED</option>
+                <option>FL T12</option>
+                <option>FL T8</option>
+                <option>FL T5</option>
+              </select>
+            </td>
+            <td><input type="number" class="table-input" name="occFootCandles[]" style="width:45px"></td>
+            <td>
+              <select class="table-input" name="occLightingCtrl[]">
+                <option value="">--</option>
+                <option>Manual</option>
+                <option>Sched Only</option>
+                <option>Occ Only</option>
+                <option>Occ + Sched</option>
+                <option>Occ + Day</option>
+                <option>Occ + Sched + Day</option>
+              </select>
+            </td>
+            <td><input type="number" class="table-input" name="occLpd[]" style="width:45px"></td>
+            <td><button onclick="removeRow(this)" style="color:red; border:none; background:none; cursor:pointer;">×</button></td>
+          </tr>
+
+            </tbody>
+          </table>
+        </div>
+        <button class="add-row-btn" onclick="addRow('occBody')">+ Add Space Requirement Row</button>
+        <div class="instruction-text" style="margin:0 20px 10px 20px;">Enter target/required performance values for each space. Installed equipment type and system configuration details for the building are documented in the Installed Systems tab.</div>
+        <div class="instruction-text" style="margin:0 20px 10px 20px;">
+          For OA Target, enter either a percent (if known) or a basis such as DCV, code minimum, or 100% OA mode.
+        </div>
+        <div id="occValidationMsg" style="margin:0 20px 15px; font-size:0.85rem; color:#666;"></div>
+      </div>
+        <div class="system-section">
+          <div class="system-header">IEQ Requirements Matrix</div>
+          <div class="table-container">
+            <table id="ieqTable">
+              <thead>
+                <tr>
+                  <th>Space / Scope</th>
+                  <th>Category</th>
+                  <th>Metric</th>
+                  <th>Baseline</th>
+                  <th>Target</th>
+                  <th>Tolerance</th>
+                  <th>Verification Method</th>
+                  <th>Notes</th>
+                  <th style="width:50px">Del</th>
+                </tr>
+              </thead>
+              <tbody id="ieqBody">
+                <tr>
+                <td><input type="text" class="table-input" name="ieqScope[]" placeholder="e.g. Building-wide, Floor 2, Conf Rooms"></td>
+                <td>
+                  <select class="table-input" name="ieqCategory[]">
+                    <option value="">--Select--</option>
+                    <option>IAQ</option>
+                    <option>Thermal Comfort</option>
+                    <option>Humidity</option>
+                    <option>Acoustics</option>
+                    <option>Lighting</option>
+                    <option>Controllability</option>
+                    <option>Other</option>
+                  </select>
+                </td>
+                <td><input type="text" class="table-input" name="ieqMetric[]" placeholder="e.g. CO₂ ppm, TVOC ppb, dBA, FC"></td>
+                <td><input type="text" class="table-input" name="ieqBaseline[]" placeholder="Current condition/value"></td>
+                <td><input type="text" class="table-input" name="ieqTarget[]" placeholder="Desired requirement"></td>
+                <td><input type="text" class="table-input" name="ieqTolerance[]" placeholder="e.g. ±10%, max 65 dBA"></td>
+                <td><input type="text" class="table-input" name="ieqVerificationMethod[]" placeholder="e.g. BAS trend, spot test, survey"></td>
+                <td><input type="text" class="table-input" name="ieqNotes[]" placeholder="Optional"></td>
+                <td><button onclick="removeRow(this)" style="color:red; border:none; background:none; cursor:pointer;">×</button></td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          <button class="add-row-btn" onclick="addRow('ieqBody')">+ Add IEQ Requirement</button>
+        </div>
+                <div class="system-section">
+                  <div class="system-header">Operating Schedule Exceptions & Anticipated Changes</div>
+                  <div class="form-grid">
+                        <div class="field full-width">
+                          <label>Holiday / Special Event / Day-of-Week Schedule Requirements</label>
+                          <textarea name="holidayScheduleNotes" placeholder="Describe holiday schedules, shutdown periods, and any special-event or occupancy patterns or schedule variations for days of work week."></textarea>
+                        </div>
+                        <div class="field full-width">
+                          <label>After-Hours / Weekend Use Requirements</label>
+                          <textarea name="afterHoursRequirements" placeholder="Identify spaces/systems that require after-hours or weekend conditioning, lighting, ventilation, or access."></textarea>
+                        </div>
+                        <div class="field full-width">
+                          <label>Known Upcoming Space-Use Changes (Next 12–24 Months)</label>
+                          <textarea name="futureUseChanges" placeholder="Note planned repurposing, density changes, schedule shifts, or mission changes affecting facility requirements."></textarea>
+                        </div>
+                    </div>
+                </div>
+    </div>
+<div id="p6" class="page">
+  <h3>Operations & Maintenance Requirements</h3>
+  <div class="intro-box">
+    This section defines how the facility will be operated, maintained, supported, and constrained during EBCx implementation and ongoing operations.
+    Document current programs, capability gaps, training needs, execution constraints, and continuity requirements.
+  </div>
+
+  <!-- 1) Operations Program Requirements -->
+  <div class="system-section">
+    <div class="system-header">Operations Program Requirements</div>
+    <div class="form-grid" style="padding-bottom:0;">
+      <div class="field full-width">
+        <label>General Summary of Maintenance Practices and Gaps (Optional)</label>
+        <textarea name="opsMaintSummary" placeholder="Provide a high-level summary of current maintenance/tuning practices, key gaps, and priority improvements. If you complete this summary, the tables below may be used selectively for detailed items."></textarea>
+        <small class="instruction-text">
+          This summary can be used instead of fully populating every table row when only high-level information is available.
+        </small>
+      </div>
+    </div>
+    <h4 style="margin:16px 20px 0; color:#2c3e50;">System Maintenance Matrix</h4>
+    <div class="table-container">
+      <table id="maintTable">
+        <thead>
+          <tr>
+            <th style="width:180px">Category</th>
+            <th style="width:180px">Equipment / System</th>
+            <th style="width:340px">Current Maintenance / Tuning / Repair Program</th>
+            <th style="width:340px">Required Improvements / New Requirements</th>
+            <th style="width:50px">Del</th>
+          </tr>
+        </thead>
+        <tbody id="maintBody">
+          <tr>
+          <td>
+            <select class="table-input" name="maintCategory[]">
+              <option value="">--</option>
+              <option>Boilers</option><option>Chillers</option><option>Cooling Towers</option>
+              <option>Pumps/VFDs</option><option>Fans/VFDs</option><option>Filters</option>
+              <option>BMS</option><option>Lighting</option><option>Elevator</option><option>Other</option>
+            </select>
+          </td>
+          <td><input type="text" class="table-input" name="maintEquipment[]"></td>
+          <td><textarea class="table-input" name="maintCurrentProgram[]"></textarea></td>
+          <td><textarea class="table-input" name="maintRequiredImprovements[]"></textarea></td>
+          <td><button onclick="removeRow(this)" style="color:red; border:none; background:none; cursor:pointer;">×</button></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <button class="add-row-btn" onclick="addRow('maintBody')">+ Add Maintenance Row</button>
+
+    <h4 style="margin:8px 20px 0; color:#2c3e50;">O&amp;M Capability Gaps</h4>
+    <div class="instruction-text" style="margin:6px 20px 0 20px;">
+      Example gaps: limited BAS trending analysis, no written sequences/SOPs, reactive (not preventive) maintenance, limited in-house controls troubleshooting, incomplete asset inventory, inconsistent alarm response/escalation, lack of recurring operator training.
+    </div>
+    <div class="table-container">
+      <table id="omGapTable">
+        <thead>
+          <tr>
+            <th>System / Process</th>
+            <th>Current Capability</th>
+            <th>Gap Identified</th>
+            <th>Action Needed</th>
+            <th>Owner</th>
+            <th>Target Date</th>
+            <th style="width:50px">Del</th>
+          </tr>
+        </thead>
+        <tbody id="omGapBody">
+          <tr>
+          <td><input type="text" class="table-input" name="omGapSystemProcess[]" placeholder="e.g. BAS trend review"></td>
+          <td><input type="text" class="table-input" name="omGapCurrentCapability[]" placeholder="e.g. Basic"></td>
+          <td><input type="text" class="table-input" name="omGapIdentified[]" placeholder="e.g. No regular trend analysis"></td>
+          <td><input type="text" class="table-input" name="omGapActionNeeded[]" placeholder="e.g. Develop weekly review SOP"></td>
+          <td><input type="text" class="table-input" name="omGapOwner[]" placeholder="e.g. O&M Lead"></td>
+          <td><input type="date" class="table-input" name="omGapTargetDate[]"></td>
+          <td><button onclick="removeRow(this)" style="color:red; border:none; background:none; cursor:pointer;">×</button></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <button class="add-row-btn" onclick="addRow('omGapBody')">+ Add O&M Gap Row</button>
+  </div>
+
+  <!-- 2) Training & Handover -->
+  <div class="system-section">
+    <div class="system-header">Training & Handover Requirements</div>
+    <div class="table-container">
+      <table id="trainingTable">
+        <thead>
+          <tr>
+            <th>Audience / Role</th>
+            <th>System / Topic</th>
+            <th>Training Format</th>
+            <th>Required Competency / Outcome</th>
+            <th>Initial Due Date</th>
+            <th>Refresher Frequency</th>
+            <th>Responsible Party</th>
+            <th style="width:50px">Del</th>
+          </tr>
+        </thead>
+        <tbody id="trainingBody">
+          <tr>
+            <td><input type="text" class="table-input" name="trainingAudienceRole[]" placeholder="e.g. Operators, technicians, occupants"></td>
+            <td><input type="text" class="table-input" name="trainingSystemTopic[]" placeholder="e.g. AHU sequences, BAS alarms"></td>
+            <td>
+              <select class="table-input" name="trainingFormat[]">
+                <option value="">--Select--</option>
+                <option>Classroom</option>
+                <option>Hands-on</option>
+                <option>SOP Review</option>
+                <option>Vendor-Led</option>
+                <option>Other</option>
+              </select>
+            </td>
+            <td><input type="text" class="table-input" name="trainingRequiredCompetency[]" placeholder="e.g. Can adjust schedules and acknowledge alarms"></td>
+            <td><input type="date" class="table-input" name="trainingInitialDueDate[]"></td>
+            <td><input type="text" class="table-input" name="trainingRefresherFrequency[]" placeholder="e.g. Annual, Semiannual"></td>
+            <td><input type="text" class="table-input" name="trainingResponsibleParty[]" placeholder="e.g. CxP / FM"></td>
+            <td><button onclick="removeRow(this)" style="color:red; border:none; background:none; cursor:pointer;">×</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <button class="add-row-btn" onclick="addRow('trainingBody')">+ Add Training Row</button>
+  </div>
+
+  <!-- 3) Constraints & Risk -->
+  <div class="system-section">
+    <div class="system-header">Implementation Constraints & Risk Controls</div>
+    <div class="form-grid">
+      <div class="field full-width">
+        <label>Operational Constraints (e.g., testing windows, occupied periods, critical loads)</label>
+        <textarea name="operationalConstraints"></textarea>
+      </div>
+      <div class="field full-width">
+        <label>Budget and Investment Constraints (e.g., payback limits, capital caps, phased funding)</label>
+        <textarea name="budgetConstraints"></textarea>
+      </div>
+    </div>
+
+    <h4 style="margin:8px 20px 0; color:#2c3e50;">Reliability & Resilience Requirements</h4>
+    <div class="table-container">
+      <table id="reliabilityTable">
+        <thead>
+          <tr>
+            <th>System / Load</th>
+            <th>Criticality</th>
+            <th>Required Backup Mode</th>
+            <th>Max Allowable Outage</th>
+            <th>Transition Time Requirement</th>
+            <th>Test / Verification Method</th>
+            <th>Notes</th>
+            <th style="width:50px">Del</th>
+          </tr>
+        </thead>
+        <tbody id="reliabilityBody">
+          <tr>
+          <td><input type="text" class="table-input" name="reliabilitySystemLoad[]" placeholder="e.g. Server Room HVAC, BAS Front End"></td>
+          <td>
+            <select class="table-input" name="reliabilityCriticality[]">
+              <option value="">--Select--</option>
+              <option>Critical</option>
+              <option>Important</option>
+              <option>Standard</option>
+            </select>
+          </td>
+          <td>
+            <select class="table-input" name="reliabilityBackupMode[]">
+              <option value="">--Select--</option>
+              <option>None</option>
+              <option>Generator</option>
+              <option>UPS</option>
+              <option>Generator + UPS</option>
+              <option>Other</option>
+            </select>
+          </td>
+          <td><input type="text" class="table-input" name="reliabilityMaxOutage[]" placeholder="e.g. 0 min, 15 min, 4 hr"></td>
+          <td><input type="text" class="table-input" name="reliabilityTransitionTime[]" placeholder="e.g. < 10 sec"></td>
+          <td><input type="text" class="table-input" name="reliabilityVerificationMethod[]" placeholder="e.g. annual test, functional test"></td>
+          <td><input type="text" class="table-input" name="reliabilityNotes[]" placeholder="Optional"></td>
+          <td><button onclick="removeRow(this)" style="color:red; border:none; background:none; cursor:pointer;">×</button></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <button class="add-row-btn" onclick="addRow('reliabilityBody')">+ Add Reliability Requirement</button>
+  </div>
+
+  <!-- 4) Service Support -->
+  <div class="system-section">
+    <div class="system-header">Service Providers & Preferred Products</div>
+    <div class="table-container">
+      <table id="vendorTable">
+        <thead>
+          <tr>
+            <th>Vendor / Manufacturer</th>
+            <th>System / Equipment</th>
+            <th>Model / Series</th>
+            <th>Contact Info</th>
+            <th>Del</th>
+          </tr>
+        </thead>
+        <tbody id="vendorBody">
+          <tr>
+          <td><input type="text" class="table-input" name="vendorManufacturer[]" placeholder="e.g. Siemens or Belimo"></td>
+          <td><input type="text" class="table-input" name="vendorSystemEquipment[]" placeholder="e.g. BAS controls, chiller"></td>
+          <td><input type="text" class="table-input" name="vendorModelSeries[]" placeholder="e.g. OpenBlue, NAE-55"></td>
+          <td><input type="text" class="table-input" name="vendorContactInfo[]" placeholder="Name, Email, or Phone"></td>
+          <td><button onclick="removeRow(this)" style="color:red; border:none; background:none; cursor:pointer;">×</button></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <button class="add-row-btn" onclick="addRow('vendorBody')">+ Add Vendor Row</button>
+  </div>
+</div>
+
+    <div id="p7" class="page">
+      <h3>Print & Save</h3>
+      <div class="intro-box">
+        Save your project file for sharing/continuing later, import an existing project, or generate your CFR report for printing.
+      </div>
+      <div class="system-section">
+          <div class="system-header">CFR Document Governance</div>
+          <div class="form-grid">
+            <div class="field">
+              <label>CFR Document Version</label>
+              <input type="text" name="cfrDocVersion" placeholder="e.g. v1.0">
+            </div>
+
+            <div class="field">
+              <label>Prepared By</label>
+              <input type="text" name="cfrPreparedBy" placeholder="Name / role">
+            </div>
+
+            <div class="field">
+              <label>Prepared Date</label>
+              <input type="date" name="cfrPreparedDate">
+            </div>
+
+            <div class="field">
+              <label>Approved By</label>
+              <input type="text" name="cfrApprovedBy" placeholder="Owner rep / authority">
+            </div>
+
+            <div class="field">
+              <label>Approval Date</label>
+              <input type="date" name="cfrApprovalDate">
+            </div>
+
+            <div class="field full-width">
+              <label>Revision Reason / Summary of Changes</label>
+              <textarea name="cfrRevisionReason" placeholder="What changed in this version and why."></textarea>
+            </div>
+          </div>
+        </div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:10px;">
+        <button type="button" class="btn btn-next" onclick="exportProjectJson()">Save Project</button>
+        <button type="button" class="btn btn-next" onclick="exportProjectCsv()">Export CSV</button>
+        <button type="button" class="btn btn-primary" onclick="generateFromPrintSave()">Generate CFR Report</button>
+      </div>
+      <div class="instruction-text" style="margin-top:10px;">
+        Use the <strong>Save Project</strong> button to export a project file with all entered information (<strong>JSON</strong> format).  
+        This is the authoritative CFR Wizard project file used for continuing work and for <strong>Import Project</strong>.<br><br>
+
+        Use the <strong>Export CSV</strong> button to export CFR entries in a flat, editable <strong>CSV</strong> format (rows of tab/section/field/value data).  
+        CSV is useful for review, editing in spreadsheet software, and sharing CFR field data outside the HTML wizard.  
+        <strong>CSV is not a CFR Wizard project file and cannot be imported back into this tool.</strong><br><br>
+
+        Use the <strong>Generate CFR Report</strong> button to create the formatted CFR report view for printing or saving as PDF.<br><br>
+
+        Use the <strong>Import Project</strong> button in the Intro tab to load a previously saved CFR Wizard project file (<strong>JSON</strong>).  
+        Importing a project overwrites the current in-browser form entries.
+      </div>
+    </div>
+
+    <div id="p8" class="page">
+      <h3>Reference Glossary</h3>
+      <div class="intro-box">
+        This glossary defines common abbreviations and terms used throughout the CFR Wizard.
+      </div>
+
+      <div class="system-section">
+        <div class="system-header">Abbreviations and Terms</div>
+        <div class="table-container">
+          <table id="glossaryTable" style="min-width:700px;">
+            <thead>
+              <tr>
+                <th style="width:220px;">Term / Abbreviation</th>
+                <th>Definition</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>AHU</td><td>Air Handling Unit</td></tr>
+              <tr><td>BAS</td><td>Building Automation System</td></tr>
+              <tr><td>BMS</td><td>Building Management System</td></tr>
+              <tr><td>BTU / kBtu</td><td>British thermal unit / thousand BTU</td></tr>
+              <tr><td>CAV</td><td>Constant Air Volume</td></tr>
+              <tr><td>ccf</td><td>hundred cubic feet</td></tr>
+              <tr><td>CFR</td><td>Current Facility Requirements</td></tr>
+              <tr><td>CHW</td><td>Chilled Water</td></tr>
+              <tr><td>CO₂</td><td>Carbon Dioxide</td></tr>
+              <tr><td>Cx</td><td>Commissioning</td></tr>
+              <tr><td>CxP</td><td>Commissioning Provider</td></tr>
+              <tr><td>DBA</td><td>A-weighted decibels</td></tr>
+              <tr><td>DCV</td><td>Demand Controlled Ventilation</td></tr>
+              <tr><td>DDC</td><td>Direct Digital Control</td></tr>
+              <tr><td>DOAS</td><td>Dedicated Outdoor Air System</td></tr>
+              <tr><td>DX</td><td>Direct Expansion</td></tr>
+              <tr><td>EBCx</td><td>Existing Building Commissioning</td></tr>
+              <tr><td>ECM</td><td>Electronically Commutated Motor</td></tr>
+              <tr><td>ERV</td><td>Energy Recovery Ventilator</td></tr>
+              <tr><td>EUI</td><td>Energy Use Intensity</td></tr>
+              <tr><td>FCA</td><td>Facility Condition Assessment</td></tr>
+              <tr><td>FDD</td><td>Fault Detection and Diagnostics</td></tr>
+              <tr><td>foot-candles (fc)</td><td>Illuminance unit</td></tr>
+              <tr><td>HRV</td><td>Heat Recovery Ventilator</td></tr>
+              <tr><td>HVAC</td><td>Heating, Ventilation, and Air Conditioning</td></tr>
+              <tr><td>HW</td><td>Hot Water</td></tr>
+              <tr><td>IAQ</td><td>Indoor Air Quality</td></tr>
+              <tr><td>IEQ</td><td>Indoor Environmental Quality</td></tr>
+              <tr><td>IPMVP</td><td>International Performance Measurement and Verification Protocol</td></tr>
+              <tr><td>kgal</td><td>thousand gallons</td></tr>
+              <tr><td>kW</td><td>kilowatt</td></tr>
+              <tr><td>kWh</td><td>kilowatt-hour</td></tr>
+              <tr><td>LPD</td><td>Lighting Power Density</td></tr>
+              <tr><td>MAT</td><td>Mixed Air Temperature</td></tr>
+              <tr><td>MBH</td><td>Thousand BTU per hour</td></tr>
+              <tr><td>mcf</td><td>thousand cubic feet</td></tr>
+              <tr><td>M&amp;V</td><td>Measurement and Verification</td></tr>
+              <tr><td>MMBtu</td><td>Million BTU</td></tr>
+              <tr><td>O&amp;M</td><td>Operations and Maintenance</td></tr>
+              <tr><td>OA</td><td>Outside Air</td></tr>
+              <tr><td>OPR</td><td>Owner’s Project Requirements</td></tr>
+              <tr><td>POC</td><td>Point of Command (or Control)</td></tr>
+              <tr><td>RH</td><td>Relative Humidity</td></tr>
+              <tr><td>ROI</td><td>Return on Investment</td></tr>
+              <tr><td>RTU</td><td>Rooftop Unit</td></tr>
+              <tr><td>SAT</td><td>Supply Air Temperature</td></tr>
+              <tr><td>SF</td><td>Square Feet</td></tr>
+              <tr><td>SHGC</td><td>Solar Heat Gain Coefficient</td></tr>
+              <tr><td>SoO</td><td>Sequence of Operations</td></tr>
+              <tr><td>TVOC</td><td>Total Volatile Organic Compounds</td></tr>
+              <tr><td>U-value</td><td>Overall heat transfer coefficient</td></tr>
+              <tr><td>UMCS</td><td>Utility Monitoring and Control System</td></tr>
+              <tr><td>VAV</td><td>Variable Air Volume</td></tr>
+              <tr><td>VFD</td><td>Variable Frequency Drive</td></tr>
+              <tr><td>VRF / VRV</td><td>Variable Refrigerant Flow / Variable Refrigerant Volume</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <button class="btn btn-primary" id="prevBtn" onclick="changePage(-1)" disabled>Back</button>
+      <button class="btn btn-next" id="nextBtn" onclick="changePage(1)">Next</button>
+      <button type="button" onclick="clearAllData()" class="btn btn-back">Clear All & Start New</button>
+    </div>
+            <div id="projectInfoPanel" class="system-section" style="margin-top:56px;">
+              <div class="system-header">CFR Wizard Development</div>
+              <div class="form-grid">
+                <div class="field full-width">
+                    This tool was developed by the Building and Industrial Energy Systems Division of the Energy Technologies Area at Lawrence Berkeley National Laboratory.<br>
+                    Primary developer: Jordan Shackelford, Technology Researcher III<br>
+                    The contents of the CFR Wizard are based on a review of general industry best practices, such as ANSI/ASHRAE Standard 230-2022 Commissioning Process for Existing Buildings and Systems.
+                  </div>
+
+                <div class="field full-width">
+                  <label>Acknowledgements</label>
+                  <div class="report-val">
+                    The development of this tool was informed by invaluable technical input, review, and feedback from:
+                    <ul style="margin-top:8px; padding-left:20px;">
+                      <li>Jay Tulley, PE, CEM — Mechanical Engineer, Energy Branch, Construction Engineering Research Laboratory, U.S. Army Corps of Engineers</li>
+                      <li>Brian Clark, PE — Research Mechanical Engineer, Construction Engineering Research Laboratory (CERL), Engineer Research and Development Center (ERDC), U.S. Army Corps of Engineers (USACE)</li>
+                      <li>Harry Koons — Director of Commissioning Services, Precis Commissioning Inc.; Chair, Building Commissioning Association (BCxA) Best Practices Committee</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="field full-width">
+                  <label>Funding Acknowledgement</label>
+                  <div class="report-val">
+                    Lawrence Berkeley National Laboratory work on the CFR Wizard is supported by the Critical Minerals and Energy Innovation Office of the U.S. Department of Energy under Contract No. DE-AC02-05CH11231.
+                  </div>
+                </div>
+
+                <div class="field full-width">
+                  <label>Copyright Notice</label>
+                  <div class="report-val">
+                    <strong>Current Facility Requirements Wizard (CFR Wizard)</strong> Copyright (c) 2026, The Regents of the University of California, through Lawrence Berkeley National Laboratory (subject to receipt of any required approvals from the U.S. Dept. of Energy). All rights reserved.<br><br>
+
+                    If you have questions about your rights to use or distribute this software, please contact Berkeley Lab's Intellectual Property Office at
+                    <a href="mailto:IPO@lbl.gov">IPO@lbl.gov</a>.<br><br>
+
+                    NOTICE. This Software was developed under funding from the U.S. Department of Energy and the U.S. Government consequently retains certain rights. As such, the U.S. Government has been granted for itself and others acting on its behalf a paid-up, nonexclusive, irrevocable, worldwide license in the Software to reproduce, distribute copies to the public, prepare derivative works, and perform publicly and display publicly, and to permit others to do so.
+                  </div>
+                </div>
+
+                <div class="field full-width">
+                  <label>AI Usage Disclaimer</label>
+                  <div class="report-val">
+                    Portions of this web form’s code, structure, and draft interface text were developed with assistance from OpenAI Codex 5.3, a generative AI tool, under human direction and review. Project staff reviewed, edited, and validated all content before release. Users remain responsible for engineering judgment and project-specific verification of all inputs, outputs, and decisions derived from this tool.
+                  </div>
+                </div>
+
+                <div class="field full-width">
+                  <label>Contact</label>
+                  <div class="report-val">
+                    For questions, feedback, or support, contact: <a href="mailto:EMIS+CFR@lbl.gov">EMIS+CFR@lbl.gov</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+</div>
+
+<input type="file" id="importJsonFile" name="importJsonFile" accept=".json,application/json" style="display:none" onchange="importProjectJson(event)">
+
+<div id="reportContainer" class="box report-only">
+  <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 4px solid var(--primary); margin-bottom:20px;">
+    <h1>Current Facility Requirements (CFR)</h1>
+    <button type="button" onclick="window.print()" class="btn btn-next">Print to PDF</button>
+  </div>
+  <div id="reportContent"></div>
+  <button type="button" onclick="editReport()" class="btn btn-back" style="margin-top:20px;">Back to Editor</button>
+</div>
+
+<script>
+const CFR_STORAGE_KEY = 'cfr_backup_v2';
+
+let current = 0;
+const pages = [
+  document.getElementById('p0'),
+  document.getElementById('p1'),
+  document.getElementById('p2'),
+  document.getElementById('p3'),
+  document.getElementById('p4'),
+  document.getElementById('p5'),
+  document.getElementById('p6'),
+  document.getElementById('p7'),
+  document.getElementById('p8')
+];
+const btns = [
+  document.getElementById('b0'),
+  document.getElementById('b1'),
+  document.getElementById('b2'),
+  document.getElementById('b3'),
+  document.getElementById('b4'),
+  document.getElementById('b5'),
+  document.getElementById('b6'),
+  document.getElementById('b7'),
+  document.getElementById('b8')
+];
+
+function showPage(index) {
+  if (index < 0 || index >= pages.length) return;
+  pages[current].classList.remove('active');
+  btns[current].classList.remove('active');
+  current = index;
+  pages[current].classList.add('active');
+  btns[current].classList.add('active');
+
+  document.getElementById('prevBtn').disabled = (current === 0);
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.innerText = "Next";
+  nextBtn.disabled = (current === 8); // disable on Glossary tab only
+
+  window.scrollTo(0, 0);
+
+  const infoPanel = document.getElementById('projectInfoPanel');
+  if (infoPanel) infoPanel.style.display = (current === 0) ? 'block' : 'none';
+}
+
+function changePage(step) {
+  showPage(current + step);
+}
+
+function generateFromPrintSave() {
+  const docVersion = document.querySelector('input[name="cfrDocVersion"]');
+  const preparedBy = document.querySelector('input[name="cfrPreparedBy"]');
+
+  if (!((docVersion?.value || '').trim()) || !((preparedBy?.value || '').trim())) {
+    alert('On Print & Save, CFR Document Version and Prepared By are required.');
+    return;
+  }
+
+  generateReport();
+}
+
+// Any table select with value="Other" gets an inline specify input in same cell.
+// Works for dynamic rows too (event delegation).
+function initTableOtherSpecify() {
+  document.addEventListener('change', (e) => {
+    const sel = e.target;
+    if (!sel || sel.tagName !== 'SELECT') return;
+    if (!sel.closest('table')) return;
+
+    const td = sel.closest('td');
+    if (!td) return;
+
+    const selVal = (sel.value || '').trim().toLowerCase();
+    const isOther = selVal === 'other';
+
+    let otherInput = td.querySelector('.table-other-specify');
+
+    if (isOther) {
+      if (!otherInput) {
+        otherInput = document.createElement('input');
+        otherInput.type = 'text';
+        otherInput.className = 'table-input table-other-specify';
+        otherInput.placeholder = 'Specify other';
+        otherInput.style.marginTop = '6px';
+
+        const baseName = sel.name || 'tableSelect';
+        otherInput.name = `${baseName}Other`;
+        td.appendChild(otherInput);
+      }
+      otherInput.disabled = false;
+      otherInput.classList.remove('hidden');
+    } else if (otherInput) {
+      otherInput.value = '';
+      otherInput.disabled = true;
+      otherInput.classList.add('hidden');
+    }
+  });
+}
+
+function refreshAllTableOtherSpecifyUI(root = document) {
+  root.querySelectorAll('table select').forEach(sel => {
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+}
+
+function addRow(tbodyId) {
+  const tbody = document.getElementById(tbodyId);
+  if (!tbody || !tbody.rows.length) return;
+
+  const newRow = tbody.rows[0].cloneNode(true);
+  newRow.querySelectorAll('input, textarea, select').forEach(el => {
+    if (el.type === 'checkbox' || el.type === 'radio') el.checked = false;
+    else el.value = '';
+  });
+
+  tbody.appendChild(newRow);              // row inserted here
+
+  initOtherSelectToggles(newRow);
+
+  // NEW: initialize table "Other" inline specify behavior for cloned row
+  newRow.querySelectorAll('select').forEach(sel => {
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+
+  // Ensure any cloned inline "Other specify" inputs start clean/hidden
+newRow.querySelectorAll('.table-other-specify').forEach(inp => {
+  inp.value = '';
+  inp.disabled = true;
+  inp.classList.add('hidden');
+});
+
+  validateUseMixTotal();
+  validatePrimaryUseConsistency();
+  saveFormData();
+}
+
+function removeRow(btn) {
+  const row = btn.closest('tr');
+  const tbody = row.closest('tbody');
+  if (tbody.rows.length > 1) {
+    row.remove();
+    validateUseMixTotal();
+    validatePrimaryUseConsistency();
+    saveFormData();
+  }
+}
+
+function toggleOtherText() {
+  const chk = document.getElementById('otherSeqCheck');
+  const txt = document.getElementById('otherSeqText');
+  if (!chk || !txt) return;
+  txt.disabled = !chk.checked;
+  if (!chk.checked) txt.value = '';
+}
+
+function toggleOtherTerm() {
+  const chk = document.getElementById('otherTermCheck');
+  const txt = document.getElementById('otherTermText');
+  if (!chk || !txt) return;
+  txt.disabled = !chk.checked;
+  if (!chk.checked) txt.value = '';
+}
+function normalizeVal(v) {
+  return (v || '').toString().trim().toLowerCase();
+}
+
+function toggleOtherInputForSelect(selectEl) {
+  if (!selectEl) return;
+  const targetId = selectEl.dataset.otherTarget;
+  if (!targetId) return;
+
+  const otherInput = document.getElementById(targetId);
+  if (!otherInput) return;
+
+  const isOther = normalizeVal(selectEl.value) === 'other';
+
+  otherInput.disabled = !isOther;
+  otherInput.classList.toggle('hidden', !isOther);
+
+  if (!isOther) {
+    otherInput.value = '';
+  }
+}
+function toggleOtherVentSeq() {
+  const chk = document.getElementById('otherVentSeqCheck');
+  const txt = document.getElementById('otherVentSeqText');
+  if (!chk || !txt) return;
+  txt.disabled = !chk.checked;
+  if (!chk.checked) txt.value = '';
+}
+
+function initOtherSelectToggles(root = document) {
+  const selects = root.querySelectorAll('select[data-other-target]');
+  selects.forEach(sel => toggleOtherInputForSelect(sel));
+}
+
+function getAllControls() {
+  return document.querySelectorAll('#mainContainer input, #mainContainer select, #mainContainer textarea');
+}
+
+function getControlKey(el) {
+  const tag = (el.tagName || '').toLowerCase();
+  const type = (el.type || '').toLowerCase();
+  const name = el.getAttribute('name') || '';
+  const id = el.id || '';
+  const value = el.value || '';
+
+  // For grouped options, include value so each option is unique
+  if ((type === 'radio' || type === 'checkbox') && name) {
+    return `${tag}|type:${type}|name:${name}|value:${value}`;
+  }
+
+  if (name) return `${tag}|name:${name}`;
+  if (id) return `${tag}|id:${id}`;
+
+  const allSameTag = Array.from(document.querySelectorAll(`#mainContainer ${tag}`));
+  const idx = allSameTag.indexOf(el);
+  return `${tag}|anon:${idx}|type:${type}`;
+}
+
+function getRowCellControlMap(tbody) {
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+  return rows.map((tr, rIdx) => {
+    const cells = Array.from(tr.cells);
+    return cells.map((td, cIdx) => {
+      const controls = Array.from(td.querySelectorAll('input, select, textarea'));
+      return controls.map((el, kIdx) => {
+        const key = getControlKey(el);
+        const val = (el.type === 'checkbox' || el.type === 'radio') ? !!el.checked : (el.value ?? '');
+        return { key, val, rIdx, cIdx, kIdx };
+      });
+    });
+  });
+}
+
+function setControlValue(el, value) {
+  if (!el) return;
+  if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!value;
+  else el.value = value ?? '';
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+function saveFormData() {
+  const payload = {
+    version: 2,
+    controlsByKey: {},
+    rowCounts: {},
+    tableCells: {} // tbodyId -> row/cell/control values
+  };
+
+  // 1) Flat controls map (key-based)
+  getAllControls().forEach(el => {
+    const key = getControlKey(el);
+    const value = (el.type === 'checkbox' || el.type === 'radio') ? !!el.checked : (el.value ?? '');
+    payload.controlsByKey[key] = value;
+  });
+
+  // 2) Dynamic table row counts + per-cell values
+  document.querySelectorAll('#mainContainer tbody[id]').forEach(tbody => {
+    const tbodyId = tbody.id;
+    payload.rowCounts[tbodyId] = tbody.querySelectorAll('tr').length;
+    payload.tableCells[tbodyId] = getRowCellControlMap(tbody);
+  });
+
+  localStorage.setItem(CFR_STORAGE_KEY, JSON.stringify(payload));
+}
+
+function loadFormData() {
+  const raw = localStorage.getItem(CFR_STORAGE_KEY);
+  if (!raw) return;
+
+  let payload;
+  try { payload = JSON.parse(raw); } catch { return; }
+
+  // ---------- NEW FORMAT (version 2, key-based) ----------
+  if (payload && (payload.version === 2 || payload.controlsByKey)) {
+    // A) Restore row counts first
+    if (payload.rowCounts && typeof payload.rowCounts === 'object') {
+      Object.entries(payload.rowCounts).forEach(([tbodyId, targetCount]) => {
+        const tbody = document.getElementById(tbodyId);
+        if (!tbody) return;
+        let currentCount = tbody.querySelectorAll('tr').length;
+        while (currentCount < targetCount) {
+          addRow(tbodyId);
+          currentCount++;
+        }
+        while (currentCount > targetCount && currentCount > 1) {
+          tbody.deleteRow(currentCount - 1);
+          currentCount--;
+        }
+      });
+    }
+
+    // Ensure table "Other specify" inputs exist/visibility can sync before value restore
+    refreshAllTableOtherSpecifyUI(document);
+
+    // B) Restore flat controls by key
+    const controlsByKey = payload.controlsByKey || {};
+    getAllControls().forEach(el => {
+      const key = getControlKey(el);
+      if (Object.prototype.hasOwnProperty.call(controlsByKey, key)) {
+        setControlValue(el, controlsByKey[key]);
+      }
+    });
+
+    // C) Restore table cell controls (more precise for repeated rows)
+    if (payload.tableCells && typeof payload.tableCells === 'object') {
+      Object.entries(payload.tableCells).forEach(([tbodyId, rowData]) => {
+        const tbody = document.getElementById(tbodyId);
+        if (!tbody || !Array.isArray(rowData)) return;
+
+        rowData.forEach((rowCells, rIdx) => {
+          const tr = tbody.rows[rIdx];
+          if (!tr || !Array.isArray(rowCells)) return;
+
+          rowCells.forEach((cellControls, cIdx) => {
+            const td = tr.cells[cIdx];
+            if (!td || !Array.isArray(cellControls)) return;
+
+            const liveControls = Array.from(td.querySelectorAll('input, select, textarea'));
+            cellControls.forEach((savedCtrl, kIdx) => {
+              const target = liveControls[kIdx];
+              if (!target) return;
+              setControlValue(target, savedCtrl?.val);
+            });
+          });
+        });
+      });
+    }
+
+    // Re-sync UI dependent toggles AFTER values are restored
+    toggleOtherText();
+    toggleOtherTerm();
+    toggleOtherVentSeq();
+    initOtherSelectToggles(document);
+    refreshAllTableOtherSpecifyUI(document);
+
+    validateUseMixTotal();
+    validatePrimaryUseConsistency();
+    validateOccRowSetpoints(false);
+
+    // Trigger dependent listeners/calcs
+    document.querySelectorAll('#mainContainer input, #mainContainer select, #mainContainer textarea')
+      .forEach(el => el.dispatchEvent(new Event('change', { bubbles: true })));
+
+    return;
+  }
+
+  // ---------- LEGACY FORMAT (old index-based) ----------
+  if (payload.rowCounts && typeof payload.rowCounts === 'object') {
+    Object.entries(payload.rowCounts).forEach(([tbodyId, targetCount]) => {
+      const tbody = document.getElementById(tbodyId);
+      if (!tbody) return;
+      let currentCount = tbody.querySelectorAll('tr').length;
+      while (currentCount < targetCount) {
+        addRow(tbodyId);
+        currentCount++;
+      }
+    });
+  }
+
+  // Ensure table "Other specify" inputs can be shown before values are applied
+  refreshAllTableOtherSpecifyUI(document);
+
+  const controls = getAllControls();
+  if (Array.isArray(payload.controls)) {
+    controls.forEach((el, i) => {
+      const saved = payload.controls[i];
+      if (!saved) return;
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!saved.value;
+      else el.value = saved.value ?? '';
+    });
+  }
+
+  // Re-sync UI dependent toggles AFTER values are restored
+  toggleOtherText();
+  toggleOtherTerm();
+  toggleOtherVentSeq();
+  initOtherSelectToggles(document);
+  refreshAllTableOtherSpecifyUI(document);
+
+  validateUseMixTotal();
+  validatePrimaryUseConsistency();
+  validateOccRowSetpoints(false);
+
+  document.querySelectorAll('#mainContainer input, #mainContainer select, #mainContainer textarea')
+    .forEach(el => el.dispatchEvent(new Event('change', { bubbles: true })));
+}
+
+function debounce(fn, delay = 250) {
+  let t;
+  return (...args) => {
+    clearTimeout(t);
+    t = setTimeout(() => fn(...args), delay);
+  };
+}
+const debouncedSave = debounce(saveFormData, 250);
+
+
+// value field -> unit field
+const REPORT_VALUE_UNIT_MAP = {
+  rateGasBlended: 'rateGasUnit',
+  rateWaterBlended: 'rateWaterUnit',
+  annualGasUse: 'annualGasUseUnit',
+  annualWaterUse: 'annualWaterUseUnit'
+  // annualKwh has fixed kWh/yr label in field text, no unit select needed
+};
+
+function generateReport() {
+  const reportArea = document.getElementById('reportContent');
+  reportArea.innerHTML = '';
+
+  function isHidden(el) {
+    if (!el) return true;
+    return el.offsetParent === null || el.classList.contains('hidden');
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+  }
+
+  function getOtherCompanionInput(selectEl, fieldContainer = null) {
+    let otherInput = null;
+
+    const targetId = selectEl?.dataset?.otherTarget;
+    if (targetId) otherInput = document.getElementById(targetId);
+
+    if (!otherInput && selectEl?.name) {
+      otherInput = document.querySelector(`[name="${selectEl.name}Other"]`);
+    }
+
+    if (!otherInput && fieldContainer) {
+      otherInput = fieldContainer.querySelector('.other-input, input[type="text"]');
+    }
+
+    return otherInput;
+  }
+
+  function getInputDisplayValue(inputEl, fieldContainer = null) {
+    if (!inputEl || inputEl.disabled) return '';
+
+    if (inputEl.type === 'checkbox') return inputEl.checked ? (inputEl.value || 'Checked') : '';
+    if (inputEl.type === 'radio') return inputEl.checked ? (inputEl.value || '') : '';
+
+    if (inputEl.tagName === 'SELECT') {
+      const rawValue = (inputEl.value || '').trim();
+      const selectedOption = inputEl.options[inputEl.selectedIndex];
+      let displayText = (selectedOption?.text || rawValue).trim();
+      if (displayText.includes('--')) displayText = '';
+
+      if (rawValue.toLowerCase() === 'other') {
+        const otherInput = getOtherCompanionInput(inputEl, fieldContainer);
+        const otherVal = (otherInput?.value || '').trim();
+        return otherVal ? `Other (${otherVal})` : 'Other';
+      }
+
+      return displayText || rawValue;
+    }
+
+    return (inputEl.value || '').trim();
+  }
+
+  function getDisplayValueByName(name, root = document) {
+    const el = root.querySelector(`[name="${name}"]`) || document.querySelector(`[name="${name}"]`);
+    if (!el) return '';
+
+    if (el.tagName === 'SELECT') {
+      const raw = (el.value || '').trim();
+      let label = el.options[el.selectedIndex]?.text?.trim() || raw;
+      if (label.includes('--')) label = '';
+
+      if (raw.toLowerCase() === 'other') {
+        const otherInput = getOtherCompanionInput(el, root);
+        const otherVal = (otherInput?.value || '').trim();
+        return otherVal ? otherVal : 'Other';
+      }
+
+      return label || raw;
+    }
+
+    if (el.type === 'checkbox') return el.checked ? (el.value || 'Checked') : '';
+    if (el.type === 'radio') return el.checked ? (el.value || '') : '';
+
+    return (el.value || '').trim();
+  }
+
+  function combineValueAndUnit(valueName, unitName, root = document) {
+    const value = getDisplayValueByName(valueName, root);
+    const unit = getDisplayValueByName(unitName, root);
+    if (!value) return '';
+    return unit ? `${value} ${unit}` : value;
+  }
+
+  pages.forEach((page, index) => {
+    if (index === 0 || index === 8) return;
+
+    const rawTitle = document.querySelector(`#b${index}`)?.innerText || '';
+    const sectionTitle = rawTitle.replace(/^\d+\.\s*/, '');
+    let sectionHtml = `<h3>${escapeHtml(sectionTitle)}</h3>`;
+    let inGrid = false;
+
+    const renderedKeys = new Set();
+    const contentElements = page.querySelectorAll('.system-header, .field, table');
+
+    contentElements.forEach(el => {
+      if (el.classList.contains('system-header')) {
+        if (inGrid) { sectionHtml += `</div>`; inGrid = false; }
+        sectionHtml += `<h4 class="report-system-header" style="background:#f4f4f4; padding:8px; margin-top:20px; border-bottom:2px solid #333;">${escapeHtml(el.innerText)}</h4>`;
+        return;
+      }
+
+      if (el.classList.contains('field')) {
+        if (!inGrid) { sectionHtml += `<div class="form-grid">`; inGrid = true; }
+
+        const label = el.querySelector('label')?.innerText?.trim() || '';
+        const allCheckboxes = el.querySelectorAll('input[type="checkbox"]');
+        const checkedBoxes = el.querySelectorAll('input[type="checkbox"]:checked');
+        const radios = el.querySelectorAll('input[type="radio"]');
+        const input = el.querySelector('input:not([type="checkbox"]):not([type="radio"]), select, textarea');
+
+        let val = '';
+
+        if (allCheckboxes.length > 0) {
+          val = Array.from(checkedBoxes).map(cb => {
+            if ((cb.value || '').trim().toLowerCase() === 'other') {
+              const otherText =
+                cb.closest('label')?.parentElement?.querySelector('.other-input, #otherSeqText, #otherTermText') ||
+                el.querySelector('.other-input, #otherSeqText, #otherTermText');
+              const t = (otherText?.value || '').trim();
+              return t ? `Other (${t})` : 'Other';
+            }
+            return cb.value;
+          }).join(', ');
+          allCheckboxes.forEach(cb => renderedKeys.add(cb.name || cb.id || ''));
+        } else if (radios.length > 0) {
+          const checked = el.querySelector('input[type="radio"]:checked');
+          val = checked ? (checked.value || '') : '';
+          radios.forEach(r => renderedKeys.add(r.name || r.id || ''));
+        } else if (input) {
+          val = getInputDisplayValue(input, el);
+          renderedKeys.add(input.name || input.id || '');
+        }
+
+        const mainInput = el.querySelector('input:not([type="checkbox"]):not([type="radio"]), select, textarea');
+        const mainName = mainInput?.name || '';
+        if (mainName && REPORT_VALUE_UNIT_MAP[mainName]) {
+          val = combineValueAndUnit(mainName, REPORT_VALUE_UNIT_MAP[mainName], document);
+        }
+
+        if (!val || !String(val).trim()) val = '<span class="empty-val">None provided</span>';
+
+        sectionHtml += `
+          <div class="report-field ${el.classList.contains('full-width') ? 'full-width' : ''}">
+            <div class="report-label">${escapeHtml(label || 'Field')}</div>
+            <div class="report-val">${val}</div>
+          </div>`;
+        return;
+      }
+
+      if (el.tagName === 'TABLE') {
+        if (inGrid) { sectionHtml += `</div>`; inGrid = false; }
+
+        const clone = el.cloneNode(true);
+        const originalInputs = el.querySelectorAll('input, select, textarea');
+        const clonedInputs = clone.querySelectorAll('input, select, textarea');
+
+        clonedInputs.forEach((clonedEl, i) => {
+          const originalEl = originalInputs[i];
+
+          // KEY FIX: do not render companion "Other specify" table input as its own value
+          if (
+            originalEl.classList?.contains('table-other-specify') ||
+            originalEl.classList?.contains('other-input') ||
+            (originalEl.name || '').endsWith('Other') ||
+            (originalEl.id || '').endsWith('Other')
+          ) {
+            const emptySpan = document.createElement('span');
+            emptySpan.innerText = '';
+            emptySpan.className = 'report-table-text';
+            clonedEl.parentNode.replaceChild(emptySpan, clonedEl);
+            return;
+          }
+
+          const span = document.createElement('span');
+          let displayValue = '';
+
+          if (originalEl.tagName === 'SELECT') {
+            const raw = (originalEl.value || '').trim();
+            let txt = originalEl.options[originalEl.selectedIndex]?.text?.trim() || raw;
+            if (txt.includes('--')) txt = '';
+
+            if (raw.toLowerCase() === 'other') {
+              const td = originalEl.closest('td');
+              const otherInput = td ? td.querySelector('.table-other-specify') : null;
+              const otherVal = (otherInput?.value || '').trim();
+              displayValue = otherVal ? `Other (${otherVal})` : 'Other';
+            } else {
+              displayValue = txt || raw;
+            }
+          } else if (originalEl.type === 'checkbox') {
+            displayValue = originalEl.checked ? (originalEl.value || '✓') : '';
+          } else if (originalEl.type === 'radio') {
+            displayValue = originalEl.checked ? (originalEl.value || '') : '';
+          } else {
+            displayValue = (originalEl.value || '').trim();
+          }
+
+          if (originalEl.name || originalEl.id) renderedKeys.add(originalEl.name || originalEl.id);
+
+          span.innerText = displayValue || 'N/A';
+          span.className = displayValue ? 'report-table-text' : 'empty-val';
+          clonedEl.parentNode.replaceChild(span, clonedEl);
+        });
+
+        sectionHtml += `<div class="table-container">${clone.outerHTML}</div>`;
+      }
+    });
+
+    const allControls = page.querySelectorAll('input, select, textarea');
+    const orphanRows = [];
+
+    allControls.forEach(ctrl => {
+      if (!ctrl) return;
+      if (ctrl.closest('table')) return;
+      if (ctrl.closest('.field')) return;
+      if (ctrl.disabled) return;
+      if (isHidden(ctrl)) return;
+      if (!ctrl.name && !ctrl.id) return;
+      if (ctrl.classList.contains('other-input') || ctrl.classList.contains('table-other-specify')) return;
+      if ((ctrl.name || '').endsWith('Other')) return;
+      if ((ctrl.id || '').endsWith('Other')) return;
+      if (ctrl.tagName === 'INPUT' && ['button', 'submit', 'reset', 'file'].includes(ctrl.type)) return;
+
+      const key = ctrl.name || ctrl.id;
+      if (renderedKeys.has(key)) return;
+
+      if (ctrl.type === 'radio' && !ctrl.checked) return;
+      if (ctrl.type === 'checkbox' && !ctrl.checked) return;
+
+      let label = '';
+      if (ctrl.id) {
+        const lbl = page.querySelector(`label[for="${ctrl.id}"]`);
+        if (lbl) label = lbl.innerText.trim();
+      }
+      if (!label) {
+        const wrapLabel = ctrl.closest('label');
+        if (wrapLabel) label = wrapLabel.innerText.trim();
+      }
+      if (!label) label = key;
+
+      let val = getInputDisplayValue(ctrl, ctrl.parentElement);
+      if (!val || !String(val).trim()) val = '<span class="empty-val">None provided</span>';
+
+      orphanRows.push(`
+        <div class="report-field">
+          <div class="report-label">${escapeHtml(label)}</div>
+          <div class="report-val">${val}</div>
+        </div>
+      `);
+
+      renderedKeys.add(key);
+    });
+
+    if (orphanRows.length) {
+      if (!inGrid) sectionHtml += `<div class="form-grid">`;
+      sectionHtml += orphanRows.join('');
+      inGrid = true;
+    }
+
+    if (inGrid) sectionHtml += `</div>`;
+    reportArea.innerHTML += sectionHtml;
+  });
+
+  document.getElementById('mainContainer').style.display = 'none';
+  document.getElementById('reportContainer').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+
+function exportProjectCsv() {
+  saveFormData();
+
+  const rows = [];
+  const NA = 'N/A';
+
+  const tabLabelByIndex = (idx) => {
+    const raw = document.querySelector(`#b${idx}`)?.innerText?.trim() || `Tab ${idx + 1}`;
+    return raw;
+  };
+
+  function escCsv(v) {
+    const s = String(v ?? '');
+    if (/[",\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+    return s;
+  }
+
+  function cleanText(s) {
+    return String(s || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function getControlDisplayValue(el, contextEl = null) {
+    if (!el) return '';
+
+    const tag = (el.tagName || '').toLowerCase();
+    const type = (el.type || '').toLowerCase();
+
+    if (type === 'checkbox') return el.checked ? (el.value || 'Checked') : '';
+    if (type === 'radio') return el.checked ? (el.value || '') : '';
+
+    if (tag === 'select') {
+      const raw = (el.value || '').trim();
+      const opt = el.options[el.selectedIndex];
+      let txt = (opt?.text || raw).trim();
+      if (txt.includes('--')) txt = '';
+
+      if (raw.toLowerCase() === 'other') {
+        let otherInput = null;
+        const targetId = el.dataset?.otherTarget;
+        if (targetId) otherInput = document.getElementById(targetId);
+
+        if (!otherInput && contextEl) {
+          otherInput = contextEl.querySelector('.other-input, .table-other-specify, input[name$="Other"], input[id$="Other"]');
+        }
+
+        const otherVal = (otherInput?.value || '').trim();
+        return otherVal ? `Other (${otherVal})` : 'Other';
+      }
+
+      return txt || raw;
+    }
+
+    return (el.value || '').trim();
+  }
+
+  function isStandaloneControl(ctrl) {
+    if (!ctrl) return false;
+    const tag = (ctrl.tagName || '').toLowerCase();
+    const type = (ctrl.type || '').toLowerCase();
+
+    if (!['input', 'select', 'textarea'].includes(tag)) return false;
+    if (type === 'button' || type === 'submit' || type === 'reset' || type === 'file') return false;
+
+    // skip table controls here (handled in table pass)
+    if (ctrl.closest('table')) return false;
+
+    // skip controls already inside .field (handled in .field pass)
+    if (ctrl.closest('.field')) return false;
+
+    // skip helper/companion "Other" inputs as standalone rows
+    if (
+      ctrl.classList.contains('other-input') ||
+      ctrl.classList.contains('table-other-specify') ||
+      (ctrl.name || '').endsWith('Other') ||
+      (ctrl.id || '').endsWith('Other')
+    ) return false;
+
+    return true;
+  }
+
+  function findBestLabelForControl(ctrl) {
+    // 1) explicit label[for=id]
+    if (ctrl.id) {
+      const byFor = document.querySelector(`label[for="${ctrl.id}"]`);
+      if (byFor) return cleanText(byFor.innerText);
+    }
+
+    // 2) wrapping label
+    const wrapLabel = ctrl.closest('label');
+    if (wrapLabel) return cleanText(wrapLabel.innerText);
+
+    // 3) nearest parent block label (utility grid pattern)
+    const parentDiv = ctrl.closest('div');
+    if (parentDiv) {
+      const localLabel = parentDiv.querySelector(':scope > label');
+      if (localLabel) return cleanText(localLabel.innerText);
+    }
+
+    // 4) previous sibling label in same container
+    let sib = ctrl.previousElementSibling;
+    while (sib) {
+      if (sib.tagName && sib.tagName.toLowerCase() === 'label') return cleanText(sib.innerText);
+      sib = sib.previousElementSibling;
+    }
+
+    return '';
+  }
+
+  rows.push(['Tab Number', 'Tab Name', 'Section', 'Field Label', 'Row Number', 'Value']);
+
+  pages.forEach((page, pageIdx) => {
+    if (pageIdx === 8) return; // exclude glossary
+
+    const tabNum = pageIdx + 1;
+    const tabName = tabLabelByIndex(pageIdx);
+    let currentSection = '';
+
+    // 1) Process headers, fields, and tables in DOM order
+    const elements = page.querySelectorAll('.system-header, .field, table');
+
+    elements.forEach((el) => {
+      if (el.classList.contains('system-header')) {
+        currentSection = cleanText(el.innerText);
+        return;
+      }
+
+      if (el.classList.contains('field')) {
+        // Case A: classic field with top-level label + one main control
+        const topLabelEl = el.querySelector(':scope > label');
+        const topLevelControls = Array.from(el.querySelectorAll(':scope > input, :scope > select, :scope > textarea'));
+
+        // Case B: nested utility-grid style fields (multiple child divs each with label+control)
+        const nestedLabelledControls = [];
+        Array.from(el.querySelectorAll('label')).forEach(lbl => {
+          const container = lbl.closest('div') || lbl.parentElement;
+          if (!container) return;
+
+          const ctrl = container.querySelector('input, select, textarea');
+          if (!ctrl) return;
+          if (ctrl.closest('table')) return;
+
+          nestedLabelledControls.push({ label: cleanText(lbl.innerText), ctrl, container });
+        });
+
+        // If nested labeled controls exist and this field does not have a direct top-level control,
+        // export each nested labeled control separately (fixes Utility Information rows).
+        if (nestedLabelledControls.length > 1 && topLevelControls.length === 0) {
+          nestedLabelledControls.forEach(({ label, ctrl, container }) => {
+            if (
+              ctrl.classList.contains('other-input') ||
+              ctrl.classList.contains('table-other-specify') ||
+              (ctrl.name || '').endsWith('Other') ||
+              (ctrl.id || '').endsWith('Other')
+            ) return;
+
+            const val = getControlDisplayValue(ctrl, container);
+            rows.push([tabNum, tabName, currentSection || NA, label || NA, NA, val || NA]);
+          });
+          return;
+        }
+
+        // Standard handling (single-field pattern)
+        const label = cleanText(topLabelEl?.innerText || 'Field');
+
+        const checkboxes = Array.from(el.querySelectorAll('input[type="checkbox"]'));
+        const radios = Array.from(el.querySelectorAll('input[type="radio"]'));
+
+        if (checkboxes.length) {
+          const checked = checkboxes.filter(cb => cb.checked);
+          let val = '';
+
+          if (checked.length) {
+            val = checked.map(cb => {
+              const v = (cb.value || '').trim();
+              if (v.toLowerCase() === 'other') {
+                const txt =
+                  el.querySelector('#otherSeqText, #otherTermText, #otherVentSeqText, .other-input')?.value?.trim() || '';
+                return txt ? `Other (${txt})` : 'Other';
+              }
+              return v;
+            }).join('; ');
+          }
+
+          rows.push([tabNum, tabName, currentSection || NA, label || NA, NA, val || NA]);
+          return;
+        }
+
+        if (radios.length) {
+          const checked = radios.find(r => r.checked);
+          rows.push([tabNum, tabName, currentSection || NA, label || NA, NA, (checked?.value || '').trim() || NA]);
+          return;
+        }
+
+        const ctrl = topLevelControls[0] || el.querySelector('input:not([type="checkbox"]):not([type="radio"]), select, textarea');
+        if (!ctrl) return;
+
+        if (
+          ctrl.classList.contains('other-input') ||
+          ctrl.classList.contains('table-other-specify') ||
+          (ctrl.name || '').endsWith('Other') ||
+          (ctrl.id || '').endsWith('Other')
+        ) return;
+
+        const val = getControlDisplayValue(ctrl, el);
+        rows.push([tabNum, tabName, currentSection || NA, label || NA, NA, val || NA]);
+        return;
+      }
+
+
+      if (el.tagName === 'TABLE') {
+        const table = el;
+        const headers = Array.from(table.querySelectorAll('thead th')).map(th => cleanText(th.innerText));
+        const tbody = table.querySelector('tbody');
+        if (!tbody) return;
+
+        Array.from(tbody.rows).forEach((tr, rIdx) => {
+          Array.from(tr.cells).forEach((td, cIdx) => {
+            const ctrlList = Array.from(td.querySelectorAll('input, select, textarea'));
+            if (!ctrlList.length) return;
+
+            const cellVals = [];
+
+            ctrlList.forEach(ctrl => {
+              const type = (ctrl.type || '').toLowerCase();
+              if (ctrl.tagName === 'INPUT' && ['button', 'submit', 'reset', 'file'].includes(type)) return;
+
+              if (
+                ctrl.classList.contains('table-other-specify') ||
+                ctrl.classList.contains('other-input') ||
+                (ctrl.name || '').endsWith('Other') ||
+                (ctrl.id || '').endsWith('Other')
+              ) return;
+
+              if ((ctrl.tagName || '').toLowerCase() === 'select' && (ctrl.value || '').trim().toLowerCase() === 'other') {
+                const other = td.querySelector('.table-other-specify');
+                const t = (other?.value || '').trim();
+                cellVals.push(t ? `Other (${t})` : 'Other');
+              } else {
+                const v = getControlDisplayValue(ctrl, td);
+                cellVals.push(v || '');
+              }
+            });
+
+            if (cellVals.length === 0) return; // skip delete-only cells
+
+            const headerText = headers[cIdx] || `Column ${cIdx + 1}`;
+            rows.push([tabNum, tabName, currentSection || NA, headerText || NA, rIdx + 1, (cellVals.join(' | ').trim() || NA)]);
+          });
+        });
+      }
+    });
+
+    // 2) Capture standalone controls NOT in .field and NOT in tables (utility grid fix)
+    const standaloneControls = Array.from(page.querySelectorAll('input, select, textarea')).filter(isStandaloneControl);
+
+    standaloneControls.forEach(ctrl => {
+      const label = findBestLabelForControl(ctrl) || 'Field';
+      const val = getControlDisplayValue(ctrl, ctrl.parentElement);
+
+      // derive section from closest system-section header if possible
+      let section = currentSection || '';
+      const sec = ctrl.closest('.system-section');
+      if (sec) {
+        const sh = sec.querySelector(':scope > .system-header');
+        if (sh) section = cleanText(sh.innerText);
+      }
+
+      rows.push([
+        tabNum,
+        tabName,
+        section || NA,
+        label || NA,
+        NA,
+        val || NA
+      ]);
+    });
+  });
+
+  const csv = rows.map(r => r.map(escCsv).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+
+  const defaultName = (getProjectDisplayName() || 'cfr-project') + '-export';
+  const enteredName = prompt('Export CSV As:', defaultName);
+  if (enteredName === null) return;
+  const fileBase = slugifyFileName(enteredName.trim() || defaultName) || 'cfr-project-export';
+
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${fileBase}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function exportProjectJson() {
+  saveFormData();
+
+  const raw = localStorage.getItem(CFR_STORAGE_KEY);
+  if (!raw) {
+    alert('No saved project data found to export yet.');
+    return;
+  }
+
+  let payload;
+  try {
+    payload = JSON.parse(raw);
+  } catch {
+    alert('Saved data is corrupted and cannot be exported.');
+    return;
+  }
+
+  const defaultName = getProjectDisplayName();
+  const enteredName = prompt('Save Project As:', defaultName);
+  if (enteredName === null) return;
+  const projectName = enteredName.trim() || defaultName;
+
+  const exportObj = {
+    app: 'CFR Wizard',
+    version: 2, // wrapper version
+    exportedAt: new Date().toISOString(),
+    projectName,
+    data: payload
+  };
+
+  const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+
+  const safeName = slugifyFileName(projectName);
+
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${safeName || 'cfr-project'}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function importProjectJson(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const obj = JSON.parse(e.target.result);
+      const payload = obj?.data ? obj.data : obj;
+
+      const isV2 = payload && (payload.version === 2 || (payload.controlsByKey && typeof payload.controlsByKey === 'object'));
+      const isLegacy = payload && Array.isArray(payload.controls) && typeof payload.rowCounts === 'object';
+
+      if (!isV2 && !isLegacy) {
+        alert('Invalid project JSON format.');
+        return;
+      }
+
+      if (!confirm('Importing will overwrite current form data on this device. Continue?')) return;
+
+      localStorage.setItem(CFR_STORAGE_KEY, JSON.stringify(payload));
+      loadFormData();
+
+      if (obj?.projectName) {
+        const projectEl = document.getElementById('projectName');
+        if (projectEl) {
+          projectEl.value = obj.projectName;
+          projectEl.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        saveFormData();
+      }
+
+      alert(`Project imported successfully${obj?.projectName ? `: ${obj.projectName}` : ''}.`);
+    } catch {
+      alert('Could not read JSON file. Please choose a valid export file.');
+    } finally {
+      event.target.value = '';
+    }
+  };
+  reader.readAsText(file);
+}
+
+
+function clearAllData() {
+  const ok = confirm("This will delete all progress. Are you sure?");
+  if (!ok) return;
+
+  localStorage.removeItem(CFR_STORAGE_KEY);
+  localStorage.removeItem('cfr_backup');
+
+  document.querySelectorAll('#mainContainer input, #mainContainer select, #mainContainer textarea').forEach(el => {
+    if (el.type === 'checkbox' || el.type === 'radio') el.checked = false;
+    else el.value = '';
+  });
+
+  toggleOtherText();
+  toggleOtherTerm();
+  toggleOtherVentSeq();
+
+  document.querySelectorAll('#mainContainer tbody[id]').forEach(tbody => {
+    while (tbody.rows.length > 1) tbody.deleteRow(tbody.rows.length - 1);
+  });
+
+  validateUseMixTotal();
+  document.querySelectorAll('.input-error, .input-warn').forEach(el => {
+    el.classList.remove('input-error', 'input-warn');
+    el.removeAttribute('title');
+  });
+
+  const occMsg = document.getElementById('occValidationMsg');
+  if (occMsg) occMsg.textContent = '';
+
+  const useMixWarn = document.getElementById('useMixPrimaryWarn');
+  if (useMixWarn) useMixWarn.textContent = '';
+  window.location.replace(window.location.pathname + window.location.search);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // IMPORTANT: attach delegated listener first
+  initTableOtherSpecify();
+
+  loadFormData();
+  refreshAllTableOtherSpecifyUI(document);
+  initOtherSelectToggles(document);
+
+  document.addEventListener('input', debouncedSave);
+  document.addEventListener('change', saveFormData);
+  window.addEventListener('beforeunload', saveFormData);
+
+  document.addEventListener('change', () => validateForm(false));
+  document.addEventListener('input', debounce(() => validateForm(false), 150));
+
+  toggleOtherVentSeq();
+  validateUseMixTotal();
+  validatePrimaryUseConsistency();
+
+  const infoPanel = document.getElementById('projectInfoPanel');
+  if (infoPanel) infoPanel.style.display = (current === 0) ? 'block' : 'none';
+});
+
+document.addEventListener('change', (e) => {
+  if (e.target && e.target.matches('select[data-other-target]')) {
+    toggleOtherInputForSelect(e.target);
+    saveFormData();
+  }
+});
+
+function setFieldError(inputEl, errEl, msg) {
+  if (inputEl) inputEl.classList.add('input-error');
+  if (errEl) errEl.textContent = msg;
+}
+
+function rowHasAnyData(row, skipLastCell = true) {
+  const cells = Array.from(row.cells);
+  const checkCells = skipLastCell ? cells.slice(0, -1) : cells;
+  return checkCells.some(td => {
+    const controls = td.querySelectorAll('input, select, textarea');
+    return Array.from(controls).some(el => {
+      if (el.type === 'checkbox' || el.type === 'radio') return el.checked;
+      return (el.value || '').trim() !== '';
+    });
+  });
+}
+
+function validateRequiredLeadCellPerRow(tbodyId, leadCellIndex, label) {
+  const tbody = document.getElementById(tbodyId);
+  if (!tbody) return true;
+  let ok = true;
+
+  Array.from(tbody.rows).forEach(row => {
+    row.classList.remove('row-error');
+    const lead = row.cells[leadCellIndex]?.querySelector('input, select, textarea');
+    const hasData = rowHasAnyData(row, true);
+    const leadVal = lead ? (lead.value || '').trim() : '';
+
+    if (hasData && !leadVal) {
+      ok = false;
+      if (lead) lead.classList.add('input-error');
+      row.title = `${label} is required when row has data.`;
+    } else {
+      if (lead) lead.classList.remove('input-error');
+      row.title = '';
+    }
+  });
+
+  return ok;
+}
+
+
+
+
+function validateOccRowSetpoints(showAlerts = false) {
+  const tbody = document.getElementById('occBody');
+  const msgEl = document.getElementById('occValidationMsg');
+  if (!tbody) return { ok: true, reason: '' };
+
+  let valid = true;
+  let hasHardError = false;
+  const messages = [];
+
+  Array.from(tbody.rows).forEach((row, rowIdx) => {
+    const inputs = row.querySelectorAll('input, select, textarea');
+
+    inputs.forEach(el => {
+      el.classList.remove('input-error', 'input-warn');
+      el.removeAttribute('title');
+    });
+    row.title = '';
+
+    const hasData = rowHasAnyData(row, true);
+    if (!hasData) return;
+
+    const addInputTitle = (el, msg) => {
+      if (!el) return;
+      const existing = el.getAttribute('title') || '';
+      el.setAttribute('title', existing ? `${existing} | ${msg}` : msg);
+    };
+
+    const addMsg = (text) => {
+      const rowLabel = `Row ${rowIdx + 1}`;
+      messages.push(`${rowLabel}: ${text}`);
+    };
+
+    const getNumByName = (name) => {
+      const el = row.querySelector(`input[name="${name}"]`);
+      const v = parseFloat(el?.value ?? '');
+      return { el, val: v };
+    };
+
+    const occStartEl = row.querySelector('input[name="occHoursStart[]"]');
+    const occStopEl  = row.querySelector('input[name="occHoursStop[]"]');
+
+    const occHi = getNumByName('occSetpointHi[]');
+    const occLo = getNumByName('occSetpointLo[]');
+    const sbHi  = getNumByName('occSetbackHi[]');
+    const sbLo  = getNumByName('occSetbackLo[]');
+    const rhPct = getNumByName('occRhPct[]');
+    const oaEl = row.querySelector('input[name="occOaPct[]"]');
+    const oaRaw = (oaEl?.value || '').trim();
+    const oaNum = parseFloat(oaRaw.replace('%', ''));
+    const oaIsNumeric = oaRaw !== '' && !Number.isNaN(oaNum);
+    const fc    = getNumByName('occFootCandles[]');
+    const lpd   = getNumByName('occLpd[]');
+
+    // HARD: Occupied start/stop ordering (same-day logic)
+    const startVal = occStartEl?.value || '';
+    const stopVal  = occStopEl?.value || '';
+    if (startVal && stopVal && stopVal <= startVal) {
+      valid = false; hasHardError = true;
+      occStartEl?.classList.add('input-error');
+      occStopEl?.classList.add('input-error');
+      addInputTitle(occStartEl, 'Occupied Start must be earlier than Stop.');
+      addInputTitle(occStopEl, 'Occupied Stop must be later than Start.');
+      addMsg('Occupied Start must be earlier than Occupied Stop.');
+    }
+
+    // HARD: Hi must be >= Lo
+    if (!Number.isNaN(occHi.val) && !Number.isNaN(occLo.val) && occHi.val < occLo.val) {
+      valid = false; hasHardError = true;
+      occHi.el?.classList.add('input-error');
+      occLo.el?.classList.add('input-error');
+      addInputTitle(occHi.el, 'Occupied Hi must be greater than or equal to Lo.');
+      addInputTitle(occLo.el, 'Occupied Lo must be less than or equal to Hi.');
+      addMsg('Occupied Hi must be ≥ Occupied Lo.');
+    }
+
+    if (!Number.isNaN(sbHi.val) && !Number.isNaN(sbLo.val) && sbHi.val < sbLo.val) {
+      valid = false; hasHardError = true;
+      sbHi.el?.classList.add('input-error');
+      sbLo.el?.classList.add('input-error');
+      addInputTitle(sbHi.el, 'Setback Hi must be greater than or equal to Lo.');
+      addInputTitle(sbLo.el, 'Setback Lo must be less than or equal to Hi.');
+      addMsg('Setback Hi must be ≥ Setback Lo.');
+    }
+
+    // HARD: RH/OA must be 0..100
+    const enforcePercent = (obj, label) => {
+      if (Number.isNaN(obj.val)) return;
+      if (obj.val < 0 || obj.val > 100) {
+        valid = false; hasHardError = true;
+        obj.el?.classList.add('input-error');
+        addInputTitle(
+          obj.el,
+          label === 'OA %'
+            ? 'OA target must be between 0 and 100 when entered as a percentage.'
+            : `${label} must be between 0 and 100.`
+        );
+        addMsg(label === 'OA %'
+          ? 'OA target must be between 0 and 100 when entered as a percentage.'
+          : `${label} must be between 0 and 100.`);
+              }
+    };
+    enforcePercent(rhPct, 'RH %');
+    if (oaIsNumeric) {
+      enforcePercent({ el: oaEl, val: oaNum }, 'OA %');
+    }
+
+    // HARD: nonnegative lighting numeric entries
+    const enforceNonNegative = (obj, label) => {
+      if (Number.isNaN(obj.val)) return;
+      if (obj.val < 0) {
+        valid = false; hasHardError = true;
+        obj.el?.classList.add('input-error');
+        addInputTitle(obj.el, `${label} cannot be negative.`);
+        addMsg(`${label} cannot be negative.`);
+      }
+    };
+    enforceNonNegative(fc, 'Foot-candles');
+    enforceNonNegative(lpd, 'LPD');
+
+    // WARN: unusual values
+    const warnIfOutOfRange = (obj, min, max, label, units = '°F') => {
+      if (Number.isNaN(obj.val)) return;
+      if (obj.val < min || obj.val > max) {
+        obj.el?.classList.add('input-warn');
+        addInputTitle(obj.el, `${label} seems unusual (${obj.val}${units}).`);
+        addMsg(`${label} looks unusual (${obj.val}${units}).`);
+      }
+    };
+
+    warnIfOutOfRange(occHi, 60, 85, 'Occupied Hi');
+    warnIfOutOfRange(occLo, 55, 80, 'Occupied Lo');
+    warnIfOutOfRange(sbHi, 55, 95, 'Setback Hi');
+    warnIfOutOfRange(sbLo, 45, 80, 'Setback Lo');
+    warnIfOutOfRange(rhPct, 20, 70, 'RH %', '%');
+
+    // Lighting heuristics (broad warning bands)
+    warnIfOutOfRange(fc, 10, 150, 'Foot-candles', ' fc');
+    warnIfOutOfRange(lpd, 0.1, 3.5, 'LPD', ' W/sf');
+  });
+
+  if (msgEl) {
+    if (messages.length === 0) {
+      msgEl.textContent = '';
+    } else {
+      const hard = hasHardError ? 'Please correct red items. ' : '';
+      msgEl.textContent = hard + messages.slice(0, 8).join('  |  ');
+      msgEl.style.color = hasHardError ? '#c0392b' : '#a35d00';
+    }
+  }
+
+  if (!valid && showAlerts && hasHardError) {
+    alert('Please correct red Occupant Requirement fields (time order, setpoint order, RH/OA range, and nonnegative lighting values).');
+  }
+
+  return { ok: valid, reason: hasHardError ? 'occupantSetpoints' : '' };
+}
+
+
+
+
+
+
+
+
+function validateForm(showAlerts = false) {
+  let valid = true;
+
+  const onP2 = current === 2; // Facility Summary
+  const onP5 = current === 5; // Space Requirements
+  const onP6 = current === 6; // Operations & Maintenance
+
+  // ---- Facility Summary field-level checks only when on p2 ----
+  const numfloors = document.getElementById('numfloors');
+  const numfloorsErr = document.getElementById('numfloorsErr');
+  const projectName = document.getElementById('projectName');
+  const facname = document.getElementById('facname');
+  const yearconst = document.getElementById('yearconst');
+  const lastrenov = document.getElementById('lastrenov');
+  const cxdate = document.getElementById('cxdate');
+  const sfc = document.getElementById('sfcondit');
+  const sfu = document.getElementById('sfuncondit');
+  const occs = document.getElementById('totaloccs');
+  const occStart = document.getElementById('occstarttime');
+  const occEnd = document.getElementById('occendtime');
+
+  const projectNameErr = document.getElementById('projectNameErr');
+  const facnameErr = document.getElementById('facnameErr');
+  const lastrenovErr = document.getElementById('lastrenovErr');
+  const cxdateErr = document.getElementById('cxdateErr');
+  const sfconditErr = document.getElementById('sfconditErr');
+  const sfunconditErr = document.getElementById('sfunconditErr');
+  const totaloccsErr = document.getElementById('totaloccsErr');
+  const occstartErr = document.getElementById('occstarttimeErr');
+  const occendErr = document.getElementById('occendtimeErr');
+
+  [numfloors, projectName, facname, lastrenov, cxdate, sfc, sfu, occs, occStart, occEnd]
+    .forEach(el => el?.classList.remove('input-error'));
+  [numfloorsErr, projectNameErr, facnameErr, lastrenovErr, cxdateErr, sfconditErr, sfunconditErr, totaloccsErr, occstartErr, occendErr]
+    .forEach(el => { if (el) el.textContent = ''; });
+
+  if (onP2) {
+    if (!((projectName?.value || '').trim() || (facname?.value || '').trim())) {
+      valid = false;
+      setFieldError(projectName, projectNameErr, 'Enter Project Name or Facility Name.');
+      setFieldError(facname, facnameErr, 'Enter Project Name or Facility Name.');
+    }
+
+    if (yearconst?.value && lastrenov?.value && lastrenov.value < yearconst.value) {
+      valid = false;
+      setFieldError(lastrenov, lastrenovErr, 'Last Renovation cannot be earlier than Year Constructed.');
+    }
+
+    if (yearconst?.value && cxdate?.value && cxdate.value < yearconst.value) {
+      valid = false;
+      setFieldError(cxdate, cxdateErr, 'Cx/RCx date cannot be earlier than Year Constructed.');
+    }
+
+    if (occStart?.value && occEnd?.value && occEnd.value <= occStart.value) {
+      valid = false;
+      setFieldError(occEnd, occendErr, 'Occupied End must be later than Start.');
+    }
+
+    const sfcNum = parseFloat(sfc?.value || '');
+    const sfuNum = parseFloat(sfu?.value || '');
+    const sfcFilled = !Number.isNaN(sfcNum);
+    const sfuFilled = !Number.isNaN(sfuNum);
+
+    if ((sfcFilled || sfuFilled) && ((sfcNum || 0) + (sfuNum || 0) <= 0)) {
+      valid = false;
+      setFieldError(sfc, sfconditErr, 'Total area must be greater than 0.');
+      setFieldError(sfu, sfunconditErr, 'Total area must be greater than 0.');
+    }
+
+    if (sfcFilled && sfcNum < 0) {
+      valid = false;
+      setFieldError(sfc, sfconditErr, 'Cannot be negative.');
+    }
+
+    if (sfuFilled && sfuNum < 0) {
+      valid = false;
+      setFieldError(sfu, sfunconditErr, 'Cannot be negative.');
+    }
+
+    const occNum = parseFloat(occs?.value || '');
+    if (!Number.isNaN(occNum) && occNum < 0) {
+      valid = false;
+      setFieldError(occs, totaloccsErr, 'Cannot be negative.');
+    }
+
+    const floorsNum = parseFloat(numfloors?.value || '');
+    if (!Number.isNaN(floorsNum) && floorsNum < 1) {
+      valid = false;
+      setFieldError(numfloors, numfloorsErr, 'Must be at least 1.');
+    }
+
+    validateUseMixTotal(); // visual status only
+  }
+
+  // ---- Row lead-cell checks only on relevant pages ----
+  if (onP5) {
+    const occLeadOk = validateRequiredLeadCellPerRow('occBody', 0, 'Space Name');
+    const ieqLeadOk = validateRequiredLeadCellPerRow('ieqBody', 0, 'Space / Scope');
+    if (!occLeadOk || !ieqLeadOk) valid = false;
+
+    // visual-only setpoint warnings/errors
+    validateOccRowSetpoints(false);
+  }
+
+  if (onP6) {
+    const p6Ok =
+      validateRequiredLeadCellPerRow('omGapBody', 0, 'System / Process') &&
+      validateRequiredLeadCellPerRow('trainingBody', 0, 'Audience / Role') &&
+      validateRequiredLeadCellPerRow('reliabilityBody', 0, 'System / Load') &&
+      validateRequiredLeadCellPerRow('vendorBody', 0, 'Vendor / Manufacturer') &&
+      validateRequiredLeadCellPerRow('maintBody', 0, 'Category');
+    if (!p6Ok) valid = false;
+  }
+
+  // p1/p3 row checks only when on those pages
+  if (current === 1) {
+    if (!validateRequiredLeadCellPerRow('teamBody', 0, 'Role')) valid = false;
+  }
+  if (current === 3) {
+    if (!validateRequiredLeadCellPerRow('successBody', 0, 'Metric Category')) valid = false;
+  }
+
+  return valid;
+}
+
+function getUseMixPercentInputs() {
+  return Array.from(document.querySelectorAll('#useMixBody input[type="number"]'));
+}
+
+function calcUseMixTotal() {
+  return getUseMixPercentInputs().reduce((sum, input) => {
+    const v = parseFloat(input.value);
+    return sum + (isNaN(v) ? 0 : v);
+  }, 0);
+}
+
+function validateUseMixTotal() {
+  const total = calcUseMixTotal();
+  const msgEl = document.getElementById('useMixTotalMsg');
+  if (!msgEl) return true;
+
+  msgEl.style.color = '#666';
+
+  if (total > 100) {
+    msgEl.textContent = `Total allocation: ${total.toFixed(1)}% (must be 100% or less)`;
+    msgEl.style.color = 'red';
+    return false; // hard fail
+  } else if (total < 100) {
+    msgEl.textContent = `Total allocation: ${total.toFixed(1)}%`;
+    return true; // warning/info only
+  } else {
+    msgEl.textContent = `Total allocation: 100.0%`;
+    msgEl.style.color = 'green';
+    return true;
+  }
+}
+
+function validatePrimaryUseConsistency() {
+  const primarySel = document.getElementById('primaryBldgCategory');
+  const warnEl = document.getElementById('useMixPrimaryWarn');
+  const tbody = document.getElementById('useMixBody');
+
+  if (!primarySel || !warnEl || !tbody) return true;
+
+  const primary = (primarySel.value || '').trim().toLowerCase();
+  warnEl.textContent = '';
+
+  // if no primary selected yet, no warning
+  if (!primary) return true;
+
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+  let topType = '';
+  let topPct = -1;
+
+  rows.forEach(row => {
+    const typeSel = row.querySelector('select[name="useMixType[]"]');
+    const pctInput = row.querySelector('input[name="useMixPercent[]"]');
+    const typeVal = (typeSel?.value || '').trim();
+    const pctVal = parseFloat(pctInput?.value || '');
+
+    if (!typeVal || Number.isNaN(pctVal)) return;
+    if (pctVal > topPct) {
+      topPct = pctVal;
+      topType = typeVal;
+    }
+  });
+
+  // no usable mix data
+  if (topPct < 0 || !topType) return true;
+
+  if (topType.trim().toLowerCase() !== primary) {
+    warnEl.textContent = `Warning: Primary Building Use Type is "${primarySel.value}", but highest floor-area allocation is "${topType}" (${topPct.toFixed(1)}%).`;
+    return false; // warning only; caller can ignore
+  }
+
+  return true;
+}
+
+document.addEventListener('input', (e) => {
+  if (e.target.closest('#useMixBody')) {
+    validateUseMixTotal();
+    validatePrimaryUseConsistency();
+  }
+});
+
+document.addEventListener('change', (e) => {
+  if (e.target.id === 'primaryBldgCategory' || e.target.closest('#useMixBody')) {
+    validatePrimaryUseConsistency();
+  }
+});
+
+function editReport() {
+  document.getElementById('mainContainer').style.display = 'block';
+  document.getElementById('reportContainer').style.display = 'none';
+  window.scrollTo(0, 0);
+}
+
+function slugifyFileName(str) {
+  return (str || 'cfr-project')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\-_\s]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/\-+/g, '-');
+}
+
+function getProjectDisplayName() {
+  const projectEl = document.getElementById('projectName');
+  if (projectEl && projectEl.value.trim()) return projectEl.value.trim();
+
+  const fac = document.querySelector('input[name="facname"]');
+  if (fac && fac.value.trim()) return fac.value.trim();
+
+  return `CFR Project ${new Date().toISOString().slice(0,10)}`;
+}
+</script>
+
+</body>
+</html>
+
